@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Python 期末自测</title>
+<style>
+  :root{
+    --bg:#070d1a; --panel:#0e1628; --panel2:#121d34; --line:#1f2d4d;
+    --text:#e9eef8; --muted:#94a4c0; --faint:#64769a;
+    --yellow:#f0b90b; --yellow-ink:#1a1402; --blue:#5ea8e8;
+    --green:#34d399; --red:#f87171; --code-bg:#0a1120;
+    --kw:#c792ea; --str:#8ee08a; --num:#ff9e64; --com:#5f7092; --fn:#82aaff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer;}
+  .wrap{max-width:720px; margin:0 auto; padding:22px 18px 40px;}
+  .hidden{display:none !important;}
+
+  /* ---------- 首页 ---------- */
+  .scope{color:var(--blue); font-size:14px; font-weight:600; margin:6px 0 10px;}
+  h1{font-size:38px; line-height:1.2; margin:0 0 12px; font-weight:800; letter-spacing:.5px;}
+  h1 .y{color:var(--yellow);}
+  .sub{color:var(--muted); font-size:16px; margin:0 0 26px;}
+  .mode-btn{
+    display:block; width:100%; text-align:left; border:none; border-radius:18px;
+    padding:20px 20px 18px; margin:0 0 14px; min-height:48px;
+  }
+  .mode-btn .t{font-size:22px; font-weight:800; display:flex; align-items:center; gap:10px;}
+  .mode-btn .d{font-size:15px; margin-top:6px; opacity:.85;}
+  .mode-main{background:var(--yellow); color:var(--yellow-ink);}
+  .mode-main:active{background:#d9a70a;}
+  .mode-sub{background:var(--panel); color:var(--text); border:1px solid var(--line);}
+  .mode-sub .d{color:var(--muted);}
+  .mode-sub:active{background:var(--panel2);}
+  .play{font-size:18px;}
+  .types-title{font-size:17px; font-weight:700; margin:28px 0 10px;}
+  .type-row{
+    display:flex; justify-content:space-between; gap:12px; align-items:baseline;
+    padding:13px 2px; border-bottom:1px solid var(--line);
+  }
+  .type-row:last-child{border-bottom:none;}
+  .type-row .name{font-weight:600; font-size:15px;}
+  .type-row .src{color:var(--faint); font-size:13px; margin-top:2px;}
+  .type-row .w{color:var(--yellow); font-size:13px; white-space:nowrap; font-weight:600;}
+  .note{color:var(--faint); font-size:13.5px; margin-top:22px; line-height:1.7;}
+
+  /* ---------- 考试 ---------- */
+  .exam-bar{
+    position:sticky; top:0; z-index:20; background:rgba(7,13,26,.96);
+    border-bottom:1px solid var(--line); padding:10px 18px 0;
+  }
+  .exam-bar-in{max-width:720px; margin:0 auto;}
+  .exam-bar-row{display:flex; justify-content:space-between; align-items:center; gap:12px;}
+  .exam-mode{font-weight:700; font-size:16px;}
+  .exam-answered{color:var(--muted); font-size:14px;}
+  .timer{
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:24px; font-weight:700;
+    color:var(--yellow); font-variant-numeric:tabular-nums;
+  }
+  .timer.urgent{color:var(--red);}
+  .progress{height:4px; background:var(--line); border-radius:2px; margin:10px 0 0; overflow:hidden;}
+  .progress i{display:block; height:100%; width:0; background:var(--yellow); border-radius:2px; transition:width .25s;}
+  .q-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:18px; margin:16px 0;
+  }
+  .q-head{display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;}
+  .q-num{font-weight:800; font-size:17px;}
+  .q-chip{
+    font-size:12.5px; color:var(--blue); border:1px solid var(--line);
+    background:var(--panel2); border-radius:999px; padding:2px 10px; font-weight:600;
+  }
+  .q-kind{font-size:12.5px; color:var(--faint);}
+  .q-prompt{font-size:16.5px; margin:0 0 12px;}
+  .code{
+    background:var(--code-bg); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px; margin:0 0 14px; overflow:hidden;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    font-size:13.5px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere;
+    color:#d6deeb;
+  }
+  .code .kw{color:var(--kw); font-weight:600;}
+  .code .str{color:var(--str);}
+  .code .num{color:var(--num);}
+  .code .com{color:var(--com); font-style:italic;}
+  .code .fn{color:var(--fn);}
+  .opt{
+    display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left;
+    background:var(--panel2); color:var(--text); border:1.5px solid var(--line);
+    border-radius:12px; padding:14px 16px; margin:0 0 10px; font-size:15.5px;
+    line-height:1.5; min-height:52px;
+  }
+  .opt .letter{
+    flex:0 0 auto; width:26px; height:26px; border-radius:50%; border:1.5px solid var(--faint);
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;
+    color:var(--muted); margin-top:1px;
+  }
+  .opt .opt-text{overflow-wrap:anywhere;}
+  .opt .opt-text.mono{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14px; padding-top:2px;}
+  .opt.selected{border-color:var(--yellow); background:#221c07;}
+  .opt.selected .letter{background:var(--yellow); border-color:var(--yellow); color:var(--yellow-ink);}
+  .fill-input{
+    width:100%; background:var(--panel2); color:var(--text);
+    border:1.5px solid var(--line); border-radius:12px; padding:14px 16px;
+    font-size:16px; font-family:ui-monospace,Menlo,Consolas,monospace; outline:none;
+  }
+  .fill-input:focus{border-color:var(--yellow);}
+  .fill-input::placeholder{color:var(--faint); font-family:inherit; font-size:14.5px;}
+  .submit-bar{
+    position:sticky; bottom:0; z-index:20; background:rgba(7,13,26,.96);
+    border-top:1px solid var(--line);
+    padding:12px 18px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .submit-bar-in{max-width:720px; margin:0 auto; display:flex; gap:12px; align-items:center;}
+  .submit-info{color:var(--muted); font-size:14px; white-space:nowrap;}
+  .submit-btn{
+    flex:1; background:var(--yellow); color:var(--yellow-ink); border:none; border-radius:14px;
+    font-size:18px; font-weight:800; padding:15px; min-height:54px;
+  }
+  .submit-btn:active{background:#d9a70a;}
+
+  /* ---------- 弹窗 ---------- */
+  .modal-mask{
+    position:fixed; inset:0; z-index:50; background:rgba(2,5,12,.72);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .modal{
+    background:var(--panel2); border:1px solid var(--line); border-radius:18px;
+    padding:24px 22px; max-width:400px; width:100%;
+  }
+  .modal h2{margin:0 0 10px; font-size:20px;}
+  .modal p{color:var(--muted); margin:0 0 20px; font-size:15px;}
+  .modal-btns{display:flex; gap:12px;}
+  .modal-btns button{flex:1; border-radius:12px; padding:14px; font-size:16px; font-weight:700; min-height:52px;}
+  .btn-ghost{background:transparent; color:var(--text); border:1.5px solid var(--line);}
+  .btn-solid{background:var(--yellow); color:var(--yellow-ink); border:none;}
+
+  /* ---------- 结果 ---------- */
+  .score-box{text-align:center; padding:18px 0 8px;}
+  .score-num{font-size:72px; font-weight:800; line-height:1; color:var(--yellow); font-variant-numeric:tabular-nums;}
+  .score-unit{font-size:20px; color:var(--muted); font-weight:600;}
+  .score-meta{color:var(--muted); margin-top:12px; font-size:15px;}
+  .score-verdict{font-size:17px; font-weight:700; margin-top:8px;}
+  .section-title{font-size:19px; font-weight:800; margin:30px 0 12px;}
+  .wrong-row{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:14px 16px; margin:0 0 10px;
+  }
+  .wrong-row-top{display:flex; justify-content:space-between; gap:12px; align-items:baseline;}
+  .wrong-row .name{font-weight:700; font-size:15.5px;}
+  .wrong-row .cnt{color:var(--red); font-weight:800; white-space:nowrap;}
+  .wrong-bar{height:6px; background:var(--line); border-radius:3px; margin-top:10px; overflow:hidden;}
+  .wrong-bar i{display:block; height:100%; background:var(--red); border-radius:3px;}
+  .all-right{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:18px 16px; color:var(--green); font-weight:700; font-size:16px;
+  }
+  .r-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:18px; margin:0 0 14px;
+  }
+  .r-card.wrong{border-color:#5b2b33;}
+  .r-mark{font-weight:800; font-size:16px;}
+  .r-mark.ok{color:var(--green);}
+  .r-mark.no{color:var(--red);}
+  .r-line{margin:8px 0; font-size:15.5px; overflow-wrap:anywhere;}
+  .r-line .lab{color:var(--faint); font-size:13.5px; display:block; margin-bottom:2px;}
+  .r-line .mono{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14.5px;}
+  .r-answer{color:var(--green); font-weight:700;}
+  .r-yours-bad{color:var(--red);}
+  .r-points{
+    background:var(--panel2); border-radius:12px; padding:12px 14px; margin-top:12px;
+    font-size:14.5px; color:#c4d0e6; line-height:1.7;
+  }
+  .r-points b{color:var(--yellow);}
+  .result-btns{margin-top:26px;}
+  .result-btns .mode-btn{margin-bottom:12px;}
+  @media (max-width:420px){
+    h1{font-size:33px;}
+    .score-num{font-size:60px;}
+    .wrap{padding:18px 15px 36px;}
+    .q-card,.r-card{padding:15px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- 首页 -->
+<main id="view-home" class="wrap">
+  <p class="scope"># 第5周 · 第12周 · 第15周修订版 —— 只考这个范围</p>
+  <h1>Python 期末<span class="y">限时自测</span></h1>
+  <p class="sub">7 类高频题型变式出题，不照搬原题。打开就能做，不用登录。交卷立刻判分，逐题看正确答案要点和错题类型。</p>
+
+  <button class="mode-btn mode-main" id="btn-standard" type="button">
+    <span class="t"><span class="play">▶</span>开始标准限时</span>
+    <span class="d">14 题 · 15 分钟 · 7 类高频题型各 2 题</span>
+  </button>
+  <button class="mode-btn mode-sub" id="btn-quick" type="button">
+    <span class="t">◷ 快速摸底</span>
+    <span class="d">7 题 · 8 分钟 · 7 类高频题型各 1 题，先看哪类最容易丢分</span>
+  </button>
+
+  <h2 class="types-title">考什么（42 道变式题随机抽）</h2>
+  <div id="type-list"></div>
+
+  <p class="note">选择题点选即可；填空题只填横线处的内容，空格不用管。时间到自动交卷，未答的题按错算。每轮题目和选项顺序都会重新随机。</p>
+</main>
+
+<!-- 考试 -->
+<div id="view-exam" class="hidden">
+  <div class="exam-bar">
+    <div class="exam-bar-in">
+      <div class="exam-bar-row">
+        <div>
+          <div class="exam-mode" id="exam-mode-name">标准限时</div>
+          <div class="exam-answered" id="exam-answered">已答 0 / 14</div>
+        </div>
+        <div class="timer" id="timer">15:00</div>
+      </div>
+      <div class="progress"><i id="progress-fill"></i></div>
+    </div>
+  </div>
+  <main class="wrap" id="exam-questions" style="padding-top:6px;"></main>
+  <div class="submit-bar">
+    <div class="submit-bar-in">
+      <span class="submit-info" id="submit-info">还剩 14 题未答</span>
+      <button class="submit-btn" id="btn-submit" type="button">交卷判分</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结果 -->
+<main id="view-result" class="wrap hidden">
+  <div class="score-box">
+    <div><span class="score-num" id="score-num">0</span><span class="score-unit"> 分</span></div>
+    <div class="score-meta" id="score-meta"></div>
+    <div class="score-verdict" id="score-verdict"></div>
+  </div>
+
+  <h2 class="section-title">错题类型汇总</h2>
+  <div id="wrong-summary"></div>
+
+  <h2 class="section-title">逐题解析</h2>
+  <div id="result-list"></div>
+
+  <div class="result-btns">
+    <button class="mode-btn mode-main hidden" id="btn-retry-wrong" type="button">
+      <span class="t">↻ 错题再练一遍</span>
+      <span class="d" id="retry-wrong-desc"></span>
+    </button>
+    <button class="mode-btn mode-sub" id="btn-again" type="button">
+      <span class="t">再来一轮</span>
+      <span class="d">同模式重新抽题，题目和选项顺序都会变</span>
+    </button>
+    <button class="mode-btn mode-sub" id="btn-home" type="button">
+      <span class="t">回首页换模式</span>
+      <span class="d">标准限时 14 题 / 快速摸底 7 题</span>
+    </button>
+  </div>
+</main>
+
+<!-- 交卷确认 -->
+<div id="modal" class="modal-mask hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2 id="modal-title">还有题没答</h2>
+    <p id="modal-text"></p>
+    <div class="modal-btns">
+      <button class="btn-ghost" id="modal-cancel" type="button">继续做题</button>
+      <button class="btn-solid" id="modal-ok" type="button">直接交卷</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var DATA = {"QUESTIONS":[{"id":"r1","type":"random","kind":"choice","prompt":"班里要从 8 名同学中抽 3 名不重复的幸运观众。函数 draw(names, n) 哪种写法是对的？","code":"import random\ndef draw(names, n):\n    # 选一行填在这里","options":["return random.sample(names, n)","return [random.choice(names) for i in range(n)]","return random.randint(names, n)","return names[n]"],"answer":"return random.sample(names, n)","answerDisplay":"return random.sample(names, n)","keyPoints":"random.sample(列表, n) 一次抽 n 个且不重复。choice 循环抽会抽到同一个人；randint 只能在整数区间里取数。"},{"id":"r2","type":"random","kind":"fill","prompt":"录入姓名到输入 END 为止，再随机抽出一半的人参加活动。横线处填什么？（只填横线内容）","code":"import random\nnames = []\nwhile True:\n    s = input(\"请输入姓名（END结束）：\")\n    if s == \"END\":\n        break\n    names.append(s)\nprint(random.sample(names, ____))","answer":"len(names)//2","accept":["len(names)//2"],"answerDisplay":"len(names) // 2","keyPoints":"抽一半用整除 len(names)//2，人数增删不用改代码。判断结束是字符串 \"END\"，别写成变量。"},{"id":"r3","type":"random","kind":"choice","prompt":"执行 random.sample([10, 20, 30], 3)，结果一定是什么样？","options":["[10, 20, 30] 的一个排列，三个数各出现一次","一定是 [10, 20, 30]，顺序不变","可能出现 [10, 10, 30] 这样的重复","只返回一个数，比如 20"],"answer":"[10, 20, 30] 的一个排列，三个数各出现一次","answerDisplay":"[10, 20, 30] 的一个排列，不重复","keyPoints":"sample 是无放回抽取：抽满全部元素就是原列表的一个随机排列，绝不重复。"},{"id":"r4","type":"random","kind":"fill","prompt":"只抽 1 名幸运观众，横线处填哪个方法名？（只填方法名）","code":"import random\nnames = [\"小明\", \"小红\", \"小刚\", \"小丽\"]\nprint(random.____(names))","answer":"choice","accept":["choice"],"answerDisplay":"choice","keyPoints":"抽 1 个用 random.choice(names) 直接得到元素；sample(names, 1) 得到的是只有一个元素的列表，还要加 [0]。"},{"id":"r5","type":"random","kind":"choice","prompt":"名单只有 5 个人，却调用 random.sample(names, 8)，会发生什么？","options":["报错 ValueError，抽的人数不能超过名单人数","自动只抽 5 个，不报错","抽 8 个，其中 3 个会重复","返回空列表"],"answer":"报错 ValueError，抽的人数不能超过名单人数","answerDisplay":"报错 ValueError","keyPoints":"sample 无放回，n 不能大于 len(names)，否则 ValueError。写抽奖程序时先想清楚 n 的上限。"},{"id":"r6","type":"random","kind":"choice","prompt":"要求：名单里增删人名时，其他代码一行不用改。抽 2 人参加活动的写法哪种合格？","code":"import random\nnames = [\"甲\", \"乙\", \"丙\", \"丁\", \"戊\", \"己\"]","options":["print(random.sample(names, 2))","print(random.sample([\"甲\", \"乙\", \"丙\", \"丁\", \"戊\", \"己\"], 2))","print(names[0], names[1])","print(random.choice(names), random.choice(names))"],"answer":"print(random.sample(names, 2))","answerDisplay":"print(random.sample(names, 2))","keyPoints":"直接对变量 names 抽，名单增删自动生效；把名单抄一遍写死就不合格。choice 抽两次还可能抽到同一个人。"},{"id":"f1","type":"function","kind":"choice","prompt":"运行下面代码，输出是什么？","code":"def area(a, h):\n    print(a * h / 2)\nx = area(4, 5)\nprint(x)","options":["10.0 然后 None","10.0 然后 10.0","只输出 10.0","只输出 None"],"answer":"10.0 然后 None","answerDisplay":"先输出 10.0，再输出 None","keyPoints":"只 print 不 return 的函数返回 None。考试最爱设这个坑：要拿结果继续用，必须 return。"},{"id":"f2","type":"function","kind":"fill","prompt":"把圆面积输出成固定两位小数，横线处填什么？（只填横线内容）","code":"import math\ndef circle_area(r):\n    return math.pi * r * r\nr = float(input(\"请输入半径：\"))\nprint(f\"圆形面积：{circle_area(r):____}\")","answer":".2f","accept":[".2f"],"answerDisplay":".2f","keyPoints":"f-string 里 {值:.2f} 表示保留两位小数。输入可能是小数，转换要用 float() 不要用 int()。"},{"id":"f3","type":"function","kind":"choice","prompt":"主程序要读入可能带小数的底边和高，再调用 triangle_area(a, h)。哪种读法对？","options":["a = float(input(\"请输入底边：\"))","a = int(input(\"请输入底边：\"))","a = input(\"请输入底边：\") 直接拿去算","a = str(input(\"请输入底边：\"))"],"answer":"a = float(input(\"请输入底边：\"))","answerDisplay":"a = float(input(\"请输入底边：\"))","keyPoints":"input() 读到的永远是字符串，必须转换；可能带小数就用 float()，用 int() 输入 3.5 会直接报错。"},{"id":"f4","type":"function","kind":"fill","prompt":"运行下面代码，输出是什么？（只填输出内容）","code":"def avg(a, b):\n    return (a + b) / 2\nprint(f\"{avg(3, 4):.2f}\")","answer":"3.50","accept":["3.50"],"answerDisplay":"3.50","keyPoints":"(3+4)/2 = 3.5，:.2f 补成固定两位小数 3.50，末尾的 0 不能省。"},{"id":"f5","type":"function","kind":"choice","prompt":"要定义一个无参数的帮助函数并在主程序调用，哪组写法对？","options":["def show_help(): … 调用写 show_help()","def show_help: … 调用写 show_help","def show_help(x): … 调用写 show_help()","show_help() 定义，def 调用"],"answer":"def show_help(): … 调用写 show_help()","answerDisplay":"def show_help(): 定义，show_help() 调用","keyPoints":"无参数函数定义时括号空着，调用时也要带空括号 show_help()，漏了括号只是拿到函数本身，不会执行。"},{"id":"f6","type":"function","kind":"fill","prompt":"补全求矩形周长的函数，横线处填什么？（只填横线内容）","code":"def perimeter(w, h):\n    return ____\nprint(f\"{perimeter(3, 4):.2f}\")  # 应输出 14.00","answer":"2*(w+h)","accept":["2*(w+h)","(w+h)*2","w+h+w+h","2*w+2*h"],"answerDisplay":"2 * (w + h)","keyPoints":"周长 = 2×(宽+高)。函数负责 return 结果，主程序负责格式化输出，分工别混。"},{"id":"b1","type":"branch","kind":"choice","prompt":"得分判等级：0~200 为 C，201~500 为 B，501~1200 为 A，1200 以上为 S。score = 200 时输出什么？","code":"if 0 <= score <= 200:\n    print(\"评价为C\")\nelif 201 <= score <= 500:\n    print(\"评价为B\")\nelif 501 <= score <= 1200:\n    print(\"评价为A\")\nelif score > 1200:\n    print(\"评价为S\")\nelse:\n    print(\"分数异常\")","options":["评价为C","评价为B","评价为A","分数异常"],"answer":"评价为C","answerDisplay":"评价为C","keyPoints":"边界归属先定好：200 归 C、201 归 B、1200 归 A、1201 归 S。分段题丢分几乎都在端点。"},{"id":"b2","type":"branch","kind":"fill","prompt":"停车费：不超过 2 小时 5 元，超出部分每小时 3 元、不足 1 小时按 1 小时算。输入 2.1，输出的费用是几元？（只填数字）","code":"import math\ndef calc_parking(hours):\n    if hours <= 2:\n        return 5\n    return 5 + math.ceil(hours - 2) * 3\nprint(calc_parking(2.1))","answer":"8","accept":["8","8元"],"answerDisplay":"8 元","keyPoints":"超出 0.1 小时，math.ceil 向上取整为 1 小时，5+1×3=8。别用 int() 截断，int(0.1)=0 就少收了。"},{"id":"b3","type":"branch","kind":"choice","prompt":"快递费：不超过 1kg 收 8 元，超出部分每 kg 加 4 元、不足 1kg 按 1kg 算。包裹 2.2kg，费用是多少？","options":["16 元","12 元","13.6 元","20 元"],"answer":"16 元","answerDisplay":"16 元","keyPoints":"超出 1.2kg，向上取整 2kg：8 + 2×4 = 16 元。和停车费同一个骨架：分段 + math.ceil。"},{"id":"b4","type":"branch","kind":"fill","prompt":"消灭敌人加分：1~10 加 50，11~25 加 150，26~40 加 300，40 以上加 800。n = 26 时输出什么？（只填数字）","code":"n = 26\nif 1 <= n <= 10:\n    print(50)\nelif 11 <= n <= 25:\n    print(150)\nelif 26 <= n <= 40:\n    print(300)\nelif n > 40:\n    print(800)\nelse:\n    print(\"敌人个数异常\")","answer":"300","accept":["300"],"answerDisplay":"300","keyPoints":"26 正好落在 26~40 段的左端点。if-elif 从上往下命中一个就跳出，最后 else 兜底异常。"},{"id":"b5","type":"branch","kind":"choice","prompt":"score = 95，运行下面代码输出什么？这段代码的问题在哪？","code":"if score >= 60:\n    print(\"及格\")\nelif score >= 90:\n    print(\"优秀\")\nelse:\n    print(\"不及格\")","options":["输出“及格”——顺序反了，90 分以上永远走不到 elif","输出“优秀”——没问题","输出“不及格”","报错，elif 不能这样写"],"answer":"输出“及格”——顺序反了，90 分以上永远走不到 elif","answerDisplay":"输出“及格”，判断顺序反了","keyPoints":"if-elif 命中第一个就跳出。范围小的（>=90）要写在范围大的（>=60）前面，闰年判断同理。"},{"id":"b6","type":"branch","kind":"fill","prompt":"水费分段：10 吨以内每吨 2 元，10~20 吨每吨 3 元，20 吨以上每吨 5 元。横线处填什么条件最简洁？（只填条件）","code":"usage = float(input(\"请输入用水量（吨）：\"))\nif usage <= 10:\n    price = 2\nelif ____:\n    price = 3\nelse:\n    price = 5\nprint(f\"水费：{usage * price:.2f} 元\")","answer":"usage<=20","accept":["usage<=20","10<usage<=20","usage>10andusage<=20"],"answerDisplay":"usage <= 20","keyPoints":"走到 elif 说明已经 usage > 10，只需再判 usage <= 20。链式比较 10 < usage <= 20 也对，但更啰嗦。"},{"id":"t1","type":"turtle","kind":"choice","prompt":"用 turtle 画半径 50、圆心在 (0, 0) 的圆，落笔前应该先移到哪里？","options":["(0, -50)","(0, 0)","(0, 50)","(-50, 0)"],"answer":"(0, -50)","answerDisplay":"(0, -50)","keyPoints":"turtle.circle(r) 以当前点为圆周最低点向上画，圆心在当前点正上方 r 处。圆心要落在 (0,0)，就先移到 (0,-r)。"},{"id":"t2","type":"turtle","kind":"fill","prompt":"画三个半径 40 的并排圆，圆心 (-100,0)、(0,0)、(100,0)。横线处填什么？（只填横线内容）","code":"import turtle\nt = turtle.Turtle()\nturtle.setup(400, 300)\nt.pensize(2)\nfor x in [-100, 0, 100]:\n    t.penup()\n    t.goto(x, ____)\n    t.pendown()\n    t.circle(40)\nturtle.done()","answer":"-40","accept":["-40"],"answerDisplay":"-40","keyPoints":"圆心 (x, 0)、半径 40，落笔点在圆心正下方 40 处：goto(x, -40)。移动前 penup 才不会留连接线。"},{"id":"t3","type":"turtle","kind":"choice","prompt":"画同心圆时移动画笔不留多余线条，正确的动作顺序是？","options":["penup() → goto(0, -r) → pendown() → circle(r)","goto(0, -r) → penup() → circle(r) → pendown()","pendown() → goto(0, -r) → circle(r)","circle(r) → penup() → goto(0, -r)"],"answer":"penup() → goto(0, -r) → pendown() → circle(r)","answerDisplay":"penup → goto → pendown → circle","keyPoints":"先抬笔再移动，到了位置放下笔再画。顺序错一步，图上就多一条连接线。"},{"id":"t4","type":"turtle","kind":"fill","prompt":"下面代码一共画几个圆？（只填数字）","code":"import turtle\nt = turtle.Turtle()\nturtle.setup(400, 400)\nt.pensize(2)\nfor r in [20, 40, 60, 80]:\n    t.penup()\n    t.goto(0, -r)\n    t.pendown()\n    t.circle(r)\nturtle.done()","answer":"4","accept":["4","4个"],"answerDisplay":"4 个同心圆","keyPoints":"列表里 4 个半径，循环 4 次，画 4 个同心圆。改个数就是改列表，骨架不变。"},{"id":"t5","type":"turtle","kind":"choice","prompt":"画笔停在 (0, 0)，直接依次执行 circle(30) 和 circle(60)（中间不移动），画出来的是什么？","options":["两个圆都经过原点、在原点内切，不是同心圆","圆心都在 (0,0) 的同心圆","两个并排的圆","只画出一个圆，第二个覆盖第一个"],"answer":"两个圆都经过原点、在原点内切，不是同心圆","answerDisplay":"两圆在原点内切，不是同心圆","keyPoints":"circle 以当前点为最低点：两圆圆心分别是 (0,30) 和 (0,60)，都经过原点相切。同心圆必须每次先 penup 移到 (0,-r)。"},{"id":"t6","type":"turtle","kind":"fill","prompt":"画完图后保留画板不让窗口立刻关闭，最后一行横线处填什么方法名？（只填方法名）","code":"import turtle\nt = turtle.Turtle()\nturtle.setup(400, 400)\nt.pensize(2)\nt.circle(60)\nturtle.____()","answer":"done","accept":["done"],"answerDisplay":"done","keyPoints":"turtle.done() 保留画板。setup 定画板大小、pensize 定笔粗、done 收尾，三件套别漏。"},{"id":"l1","type":"loop","kind":"fill","prompt":"运行下面代码，输出是什么？（只填数字）","code":"s = 0\nfor i in range(1, 51):\n    s += i\nprint(s)","answer":"1275","accept":["1275"],"answerDisplay":"1275","keyPoints":"range(1, 51) 取 1~50，右端 51 不包含。1+2+…+50 = 1275。右端不包含是最易错点。"},{"id":"l2","type":"loop","kind":"choice","prompt":"用 range 计算 1~100 之间所有偶数的和，循环写法哪种对？","options":["for i in range(2, 101, 2):","for i in range(1, 100, 2):","for i in range(2, 100):","for i in range(0, 100, 2):"],"answer":"for i in range(2, 101, 2):","answerDisplay":"range(2, 101, 2)","keyPoints":"偶数从 2 开始、步长 2、右端写 101 才能取到 100。range(0,100,2) 会漏掉 100 还多算 0。"},{"id":"l3","type":"loop","kind":"fill","prompt":"仓库编号 225~299，滤掉尾号是 3、5、7 的。下面代码输出的剩余编号个数是多少？（只填数字）","code":"count = 0\nfor n in range(225, 300):\n    if n % 10 not in (3, 5, 7):\n        count += 1\nprint(count)","answer":"52","accept":["52"],"answerDisplay":"52","keyPoints":"尾号用 n % 10。225~299 共 75 个，尾号 3 的 7 个、5 的 8 个、7 的 8 个，滤掉 23 个，剩 52 个。"},{"id":"l4","type":"loop","kind":"choice","prompt":"下面哪个数是完全数（等于除自身外所有除数之和）？找完全数时内层循环为什么写 range(1, n)？","options":["28；range(1, n) 不含 n 本身，只累加真除数","12；range(1, n) 包含 n 本身","28；range(1, n) 是为了少算一次","30；range(1, n) 不含 1"],"answer":"28；range(1, n) 不含 n 本身，只累加真除数","answerDisplay":"28，内层 range(1, n) 只找真除数","keyPoints":"28 = 1+2+4+7+14。10000 以下完全数只有 6、28、496、8128，记住可自检。内层到 n//2 优化也可以。"},{"id":"l5","type":"loop","kind":"fill","prompt":"下面代码打印的第 3 行是什么？（只填那一行内容）","code":"for i in range(1, 5):\n    for j in range(i, 0, -1):\n        print(j, end=\"\")\n    print()","answer":"321","accept":["321"],"answerDisplay":"321","keyPoints":"外层管行数，内层 range(i, 0, -1) 从 i 倒数到 1。第 3 行 i=3，打印 321。end=\"\" 不换行，行末 print() 换行。"},{"id":"l6","type":"loop","kind":"choice","prompt":"list(range(5, 0, -1)) 的结果是？","options":["[5, 4, 3, 2, 1]","[5, 4, 3, 2, 1, 0]","[1, 2, 3, 4, 5]","[4, 3, 2, 1]"],"answer":"[5, 4, 3, 2, 1]","answerDisplay":"[5, 4, 3, 2, 1]","keyPoints":"步长 -1 倒着数，右端 0 不包含，所以最后是 1。数字三角的内层就是这个写法。"},{"id":"n1","type":"nested","kind":"choice","prompt":"判断闰年：能被 4 整除且不能被 100 整除是闰年，能被 400 整除也是闰年。2100 年是？","options":["平年","闰年","无法判断","既是闰年也是平年"],"answer":"平年","answerDisplay":"平年","keyPoints":"2100 能被 4 和 100 整除、不能被 400 整除，是平年——最常设的坑。2000 能被 400 整除才是闰年。"},{"id":"n2","type":"nested","kind":"fill","prompt":"三条线段长 2、2、4，运行下面代码输出什么？（只填输出内容）","code":"a, b, c = 2, 2, 4\nif a + b > c and a + c > b and b + c > a:\n    print(\"能构成三角形\")\nelse:\n    print(\"不能构成三角形\")","answer":"不能构成三角形","accept":["不能构成三角形","不能"],"answerDisplay":"不能构成三角形","keyPoints":"任意两边和要严格大于第三边：2+2=4 不大于 4，构不成。三个条件用 and 连接，缺一不可。"},{"id":"n3","type":"nested","kind":"choice","prompt":"a=5, b=9, c=6，用分支求最大值，下面代码输出什么？","code":"a, b, c = 5, 9, 6\nif a > b and a > c:\n    print(a)\nelif b > a and b > c:\n    print(b)\nelse:\n    print(c)","options":["9","5","6","报错"],"answer":"9","answerDisplay":"9","keyPoints":"b 同时大于 a 和 c，走 elif 输出 9。也可以用 max(a, b, c)，但题目要求分支就按分支写。"},{"id":"n4","type":"nested","kind":"fill","prompt":"单条 if 判断闰年，横线处填什么运算符？（只填运算符）","code":"year = int(input(\"请输入年份：\"))\nif (year % 4 == 0 and year % 100 ____ 0) or year % 400 == 0:\n    print(f\"{year}是闰年\")\nelse:\n    print(f\"{year}是平年\")","answer":"!=","accept":["!="],"answerDisplay":"!=","keyPoints":"整除判断用取余 %：year % 100 != 0 表示不能被 100 整除。整条：(被4整除且不被100整除) 或被400整除。"},{"id":"n5","type":"nested","kind":"choice","prompt":"权限题：等级 1 提示“无权限访问”；等级 2/3 才继续判断编号是否在 100~1000。输入编号 50、等级 1，输出什么？","options":["只输出“无权限访问”，不判断编号","输出“无权限访问”和“编号异常”","只输出“编号异常”","输出“文件： 50”"],"answer":"只输出“无权限访问”，不判断编号","answerDisplay":"只输出“无权限访问”","keyPoints":"编号判断只嵌套在等级 2、3 的分支里，等级 1 根本走不到。缩进决定归属，这是嵌套题的命门。"},{"id":"n6","type":"nested","kind":"fill","prompt":"月份转季度：1~3 月第一季度，4~6 月第二季度。输入 m = 6，输出什么？（只填输出内容）","code":"m = 6\nif 1 <= m <= 3:\n    print(f\"第一季度 {m}月\")\nelif 4 <= m <= 6:\n    if m == 4:\n        print(\"第二季度 四月\")\n    elif m == 5:\n        print(\"第二季度 五月\")\n    else:\n        print(\"第二季度 六月\")\nelse:\n    print(\"其他季度\")","answer":"第二季度 六月","accept":["第二季度 六月","第二季度六月"],"answerDisplay":"第二季度 六月","keyPoints":"外层分季度、内层分月份，内层 if 必须缩进在外层分支里面。6 落在第二季度的 else。"},{"id":"s1","type":"list","kind":"choice","prompt":"找出两个列表的共同元素：[2, 5, 'b', 8] 和 ['b', 3, 2]，共同元素是？","options":["2 和 'b'","5 和 8","只有 2","只有 'b'"],"answer":"2 和 'b'","answerDisplay":"2 和 'b'","keyPoints":"遍历第一个列表，用 in 判断是否在第二个列表里。注意大小写敏感，'b' 和 'B' 是不同元素。"},{"id":"s2","type":"list","kind":"fill","prompt":"运行下面代码，输出是什么？（只填输出内容）","code":"times = [1.5, 2.5, 3.0, 3.0]\ntotal = 0\nfor t in times:\n    total += t\nprint(f\"{total / len(times):.2f}\")","answer":"2.50","accept":["2.50"],"answerDisplay":"2.50","keyPoints":"循环累加再除以个数求平均：10.0/4=2.5，:.2f 输出 2.50。除法用 / 得到小数，别用 // 整除。"},{"id":"s3","type":"list","kind":"choice","prompt":"循环录入姓名、输入 END 结束，哪段骨架是对的？","options":["while True: s=input(...); if s==\"END\": break; names.append(s)","while True: s=input(...); names.append(s); if s==\"END\": break","for s in names: if s==END: break","while s != END: names.append(input(...))"],"answer":"while True: s=input(...); if s==\"END\": break; names.append(s)","answerDisplay":"先判断 END 再 append","keyPoints":"先判断是不是 \"END\"、是就 break，否则才 append。顺序反了会把 END 也录进名单。END 是字符串，要加引号。"},{"id":"s4","type":"list","kind":"fill","prompt":"用列表把月份数字转成中文：输入 m = 3 要打印“三月”。横线处填什么？（只填横线内容）","code":"months = [\"一月\", \"二月\", \"三月\", \"四月\", \"五月\", \"六月\"]\nm = int(input(\"请输入月份：\"))\nprint(months[____])","answer":"m-1","accept":["m-1"],"answerDisplay":"m - 1","keyPoints":"列表下标从 0 开始，3 月是 months[2]，所以下标写 m-1。这是列表题最常见的差一错误。"},{"id":"s5","type":"list","kind":"choice","prompt":"list1 = [3, 5, 'a', 10]，list2 = ['c', 4, 3, 'A']。遍历找共同元素，结果是？","options":["只有 3","3 和 'a'","3、'a' 和 'A'","没有共同元素"],"answer":"只有 3","answerDisplay":"只有 3","keyPoints":"'a' 和 'A' 大小写不同、是两个元素，只有 3 共同。原题示例把 a 误写成大写 A，正好提醒这个坑。"},{"id":"s6","type":"list","kind":"fill","prompt":"统计及格人数（>=60 及格），运行下面代码输出什么？（只填数字）","code":"scores = [55, 60, 72, 40, 88]\ncount = 0\nfor s in scores:\n    if s >= 60:\n        count += 1\nprint(count)","answer":"3","accept":["3"],"answerDisplay":"3","keyPoints":"60、72、88 及格共 3 人，60 本身算及格（>=）。循环+条件计数是筛选题的通用骨架。"}],"TYPE_INFO":{"random":{"label":"随机抽奖 · random.sample","short":"随机抽奖","source":"第15周练习3 · 第12周题1/题8","weight":"最高频 · 出现3次"},"function":{"label":"函数与格式化 · def / return / {:.2f}","short":"函数与格式化","source":"第15周练习1/2/4","weight":"修订版重点 · 6题占4"},"branch":{"label":"分段判断 · if-elif","short":"分段判断","source":"第5周练习(4)(6) · 第15周练习4","weight":"基础必考"},"turtle":{"label":"turtle 循环画圆","short":"turtle画圆","source":"第15周练习5/6","weight":"图形题大概率考"},"loop":{"label":"循环与 range · 求和/筛选/完全数","short":"循环与range","source":"第12周题3/4/5/6","weight":"循环功底必考"},"nested":{"label":"嵌套与逻辑 · 闰年/三角形/权限","short":"嵌套与逻辑","source":"第5周练习(1)(2)(3)(5)(7)","weight":"常考小题"},"list":{"label":"列表与录入 · 共同元素/平均","short":"列表与录入","source":"第12周题1/2/7","weight":"基础应用"}}};
+var TYPE_INFO = DATA.TYPE_INFO;
+var QUESTIONS = DATA.QUESTIONS;
+var TYPE_KEYS = Object.keys(TYPE_INFO);
+
+var state = {
+  mode: null,          // {key, name, perType, minutes}
+  paper: [],           // 本轮题目（带 shuffled options）
+  answers: {},         // qid -> string
+  deadline: 0,
+  startedAt: 0,
+  timerId: null,
+  submitted: false
+};
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+                  .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ---------- 代码高亮：关键字紫 / 字符串绿 / 数字橙 ---------- */
+function highlight(code){
+  var keywords = ["import","from","def","return","if","elif","else","for","while","in","not","and","or","break","continue","True","False","None","pass","as","class","lambda"];
+  var builtins = ["print","input","len","range","float","int","str","list","max","min","sum","abs"];
+  var pattern = /(#[^\n]*)|(f?"(?:[^"\\]|\\.)*"|f?'(?:[^'\\]|\\.)*')|\b(\d+(?:\.\d+)?)\b|([A-Za-z_][A-Za-z0-9_]*)/g;
+  var out = "", last = 0, m;
+  while ((m = pattern.exec(code)) !== null){
+    out += esc(code.slice(last, m.index));
+    if (m[1]) out += '<span class="com">' + esc(m[1]) + "</span>";
+    else if (m[2]) out += '<span class="str">' + esc(m[2]) + "</span>";
+    else if (m[3]) out += '<span class="num">' + esc(m[3]) + "</span>";
+    else if (keywords.indexOf(m[4]) >= 0) out += '<span class="kw">' + esc(m[4]) + "</span>";
+    else if (builtins.indexOf(m[4]) >= 0) out += '<span class="fn">' + esc(m[4]) + "</span>";
+    else out += esc(m[4]);
+    last = m.index + m[0].length;
+  }
+  out += esc(code.slice(last));
+  return out;
+}
+function codeHtml(code){ return code ? '<pre class="code">' + highlight(code) + "</pre>" : ""; }
+function looksCode(s){ return /[()\[\]=<>+\-*/%:]/.test(s) && !/[\u4e00-\u9fa5]{4,}/.test(s); }
+
+/* ---------- 首页题型列表 ---------- */
+(function renderTypes(){
+  var html = "";
+  TYPE_KEYS.forEach(function(k){
+    var t = TYPE_INFO[k];
+    html += '<div class="type-row"><div><div class="name">' + esc(t.label) +
+            '</div><div class="src">' + esc(t.source) + '</div></div>' +
+            '<div class="w">' + esc(t.weight) + "</div></div>";
+  });
+  $("type-list").innerHTML = html;
+})();
+
+/* ---------- 组卷 ---------- */
+function buildPaper(perType){
+  var picked = [];
+  TYPE_KEYS.forEach(function(k){
+    var pool = shuffle(QUESTIONS.filter(function(q){ return q.type === k; }));
+    picked = picked.concat(pool.slice(0, perType));
+  });
+  return shuffle(picked).map(prepare);
+}
+function prepare(q){
+  var copy = {};
+  for (var key in q) copy[key] = q[key];
+  if (q.kind === "choice") copy.shuffledOptions = shuffle(q.options);
+  return copy;
+}
+
+function startExam(mode, fixedPaper){
+  state.mode = mode;
+  state.paper = fixedPaper || buildPaper(mode.perType);
+  state.answers = {};
+  state.submitted = false;
+  state.startedAt = Date.now();
+  state.deadline = state.startedAt + mode.minutes * 60 * 1000;
+
+  $("view-home").classList.add("hidden");
+  $("view-result").classList.add("hidden");
+  $("view-exam").classList.remove("hidden");
+  $("exam-mode-name").textContent = mode.name + " · " + state.paper.length + " 题";
+  renderPaper();
+  updateBar();
+  window.scrollTo(0, 0);
+
+  clearInterval(state.timerId);
+  tickTimer();
+  state.timerId = setInterval(tickTimer, 250);
+}
+
+function renderPaper(){
+  var letters = ["A","B","C","D","E","F"];
+  var html = "";
+  state.paper.forEach(function(q, idx){
+    html += '<section class="q-card" id="card-' + q.id + '">';
+    html += '<div class="q-head"><span class="q-num">第 ' + (idx + 1) + ' 题</span>' +
+            '<span class="q-chip">' + esc(TYPE_INFO[q.type].short) + '</span>' +
+            '<span class="q-kind">' + (q.kind === "choice" ? "选择题" : "填空题") + "</span></div>";
+    html += '<p class="q-prompt">' + esc(q.prompt) + "</p>";
+    html += codeHtml(q.code);
+    if (q.kind === "choice"){
+      q.shuffledOptions.forEach(function(opt, oi){
+        html += '<button type="button" class="opt" data-qid="' + q.id + '" data-opt="' + esc(opt) + '">' +
+                '<span class="letter">' + letters[oi] + '</span>' +
+                '<span class="opt-text' + (looksCode(opt) ? " mono" : "") + '">' + esc(opt) + "</span></button>";
+      });
+    } else {
+      html += '<input class="fill-input" type="text" data-qid="' + q.id +
+              '" placeholder="只填横线处的内容" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />';
+    }
+    html += "</section>";
+  });
+  $("exam-questions").innerHTML = html;
+
+  var opts = document.querySelectorAll(".opt");
+  for (var i = 0; i < opts.length; i++){
+    opts[i].addEventListener("click", function(){
+      var qid = this.getAttribute("data-qid");
+      state.answers[qid] = this.getAttribute("data-opt");
+      var siblings = document.querySelectorAll('.opt[data-qid="' + qid + '"]');
+      for (var j = 0; j < siblings.length; j++) siblings[j].classList.remove("selected");
+      this.classList.add("selected");
+      updateBar();
+    });
+  }
+  var inputs = document.querySelectorAll(".fill-input");
+  for (var k = 0; k < inputs.length; k++){
+    inputs[k].addEventListener("input", function(){
+      state.answers[this.getAttribute("data-qid")] = this.value;
+      updateBar();
+    });
+  }
+}
+
+function answeredCount(){
+  var n = 0;
+  state.paper.forEach(function(q){
+    var a = state.answers[q.id];
+    if (a !== undefined && String(a).trim() !== "") n++;
+  });
+  return n;
+}
+function updateBar(){
+  var done = answeredCount(), total = state.paper.length;
+  $("exam-answered").textContent = "已答 " + done + " / " + total;
+  $("progress-fill").style.width = (total ? (done / total * 100) : 0) + "%";
+  $("submit-info").textContent = done >= total ? "全部答完" : "还剩 " + (total - done) + " 题未答";
+}
+
+function fmtTime(ms, floorIt){
+  var s = Math.max(0, floorIt ? Math.floor(ms / 1000) : Math.ceil(ms / 1000));
+  var m = Math.floor(s / 60), r = s % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+}
+function tickTimer(){
+  var left = state.deadline - Date.now();
+  var el = $("timer");
+  el.textContent = fmtTime(left);
+  if (left <= 60000) el.classList.add("urgent"); else el.classList.remove("urgent");
+  if (left <= 0 && !state.submitted) submitExam(true);
+}
+
+/* ---------- 判分 ---------- */
+function normalize(s){
+  return String(s == null ? "" : s)
+    .replace(/[\s　]/g, "")
+    .replace(/！/g, "!").replace(/＝/g, "=").replace(/＜/g, "<").replace(/＞/g, ">")
+    .replace(/（/g, "(").replace(/）/g, ")").replace(/，/g, ",")
+    .replace(/[。；;]$/, "")
+    .toLowerCase();
+}
+function isCorrect(q, ans){
+  if (ans === undefined || String(ans).trim() === "") return false;
+  if (q.kind === "choice") return ans === q.answer;
+  var accepted = (q.accept && q.accept.length ? q.accept : [q.answer]);
+  var mine = normalize(ans);
+  return accepted.some(function(a){ return normalize(a) === mine; });
+}
+
+function submitExam(auto){
+  if (state.submitted) return;
+  state.submitted = true;
+  clearInterval(state.timerId);
+  hideModal();
+  var usedMs = Math.min(Date.now() - state.startedAt, state.mode.minutes * 60 * 1000);
+
+  var results = state.paper.map(function(q){
+    var ans = state.answers[q.id];
+    return { q: q, ans: ans, ok: isCorrect(q, ans) };
+  });
+  var right = results.filter(function(r){ return r.ok; }).length;
+  var total = results.length;
+  var score = Math.round(right / total * 100);
+
+  $("score-num").textContent = score;
+  $("score-meta").textContent = state.mode.name + " · 答对 " + right + " / " + total +
+    " 题 · 用时 " + fmtTime(usedMs, true) + (auto ? " · 时间到自动交卷" : "");
+  $("score-verdict").textContent =
+    score === 100 ? "全对，这一轮稳了。" :
+    score >= 85 ? "很稳，把下面错的题型补掉就满分了。" :
+    score >= 60 ? "及格线以上，错题类型就是你的提分点。" :
+                  "先别慌，看错题汇总，逐类补骨架再来一轮。";
+
+  /* 错题类型汇总 */
+  var byType = {};
+  results.forEach(function(r){
+    if (!byType[r.q.type]) byType[r.q.type] = { total: 0, wrong: 0 };
+    byType[r.q.type].total++;
+    if (!r.ok) byType[r.q.type].wrong++;
+  });
+  var wrongTypes = TYPE_KEYS.filter(function(k){ return byType[k] && byType[k].wrong > 0; })
+    .sort(function(a, b){ return byType[b].wrong - byType[a].wrong; });
+  if (!wrongTypes.length){
+    $("wrong-summary").innerHTML = '<div class="all-right">✓ 7 类题型全部过关，没有错题。</div>';
+  } else {
+    $("wrong-summary").innerHTML = wrongTypes.map(function(k){
+      var t = byType[k];
+      return '<div class="wrong-row"><div class="wrong-row-top">' +
+        '<span class="name">' + esc(TYPE_INFO[k].label) + '</span>' +
+        '<span class="cnt">错 ' + t.wrong + " / " + t.total + "</span></div>" +
+        '<div class="wrong-bar"><i style="width:' + (t.wrong / t.total * 100) + '%"></i></div></div>';
+    }).join("");
+  }
+
+  /* 逐题解析 */
+  $("result-list").innerHTML = results.map(function(r, idx){
+    var q = r.q;
+    var yours = (r.ans === undefined || String(r.ans).trim() === "")
+      ? "（未作答）" : String(r.ans);
+    return '<section class="r-card' + (r.ok ? "" : " wrong") + '">' +
+      '<div class="q-head"><span class="r-mark ' + (r.ok ? "ok" : "no") + '">' +
+        (r.ok ? "✓ 答对" : "✗ 答错") + '</span>' +
+        '<span class="q-num">第 ' + (idx + 1) + ' 题</span>' +
+        '<span class="q-chip">' + esc(TYPE_INFO[q.type].short) + "</span></div>" +
+      '<p class="q-prompt">' + esc(q.prompt) + "</p>" +
+      codeHtml(q.code) +
+      '<div class="r-line"><span class="lab">你的答案</span><span class="mono' +
+        (r.ok ? "" : " r-yours-bad") + '">' + esc(yours) + "</span></div>" +
+      '<div class="r-line"><span class="lab">正确答案</span><span class="mono r-answer">' +
+        esc(q.answerDisplay) + "</span></div>" +
+      '<div class="r-points"><b>要点：</b>' + esc(q.keyPoints) + "</div>" +
+      "</section>";
+  }).join("");
+
+  var wrongQs = results.filter(function(r){ return !r.ok; }).map(function(r){ return r.q; });
+  var retryBtn = $("btn-retry-wrong");
+  if (wrongQs.length){
+    retryBtn.classList.remove("hidden");
+    $("retry-wrong-desc").textContent = "只重做这 " + wrongQs.length + " 道错题，限时 " +
+      Math.max(2, wrongQs.length) + " 分钟";
+    retryBtn.onclick = function(){
+      startExam(
+        { key: "retry", name: "错题重练", perType: 0, minutes: Math.max(2, wrongQs.length) },
+        shuffle(wrongQs).map(prepare)
+      );
+    };
+  } else {
+    retryBtn.classList.add("hidden");
+  }
+
+  $("view-exam").classList.add("hidden");
+  $("view-result").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 交卷确认 ---------- */
+function hideModal(){ $("modal").classList.add("hidden"); }
+$("btn-submit").addEventListener("click", function(){
+  var left = state.paper.length - answeredCount();
+  if (left > 0){
+    $("modal-text").textContent = "还有 " + left + " 题没答，未答的题会按错算。确定现在交卷吗？";
+    $("modal").classList.remove("hidden");
+  } else {
+    submitExam(false);
+  }
+});
+$("modal-cancel").addEventListener("click", hideModal);
+$("modal-ok").addEventListener("click", function(){ submitExam(false); });
+
+/* ---------- 模式入口 ---------- */
+var MODES = {
+  standard: { key: "standard", name: "标准限时", perType: 2, minutes: 15 },
+  quick:    { key: "quick",    name: "快速摸底", perType: 1, minutes: 8 }
+};
+$("btn-standard").addEventListener("click", function(){ startExam(MODES.standard); });
+$("btn-quick").addEventListener("click", function(){ startExam(MODES.quick); });
+$("btn-again").addEventListener("click", function(){
+  startExam(state.mode.key === "retry" ? MODES.standard : state.mode);
+});
+$("btn-home").addEventListener("click", function(){
+  clearInterval(state.timerId);
+  $("view-result").classList.add("hidden");
+  $("view-exam").classList.add("hidden");
+  $("view-home").classList.remove("hidden");
+  window.scrollTo(0, 0);
+});
+</script>
+</body>
+</html>
