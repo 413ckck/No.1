@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>画法几何保过刷题场</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#16283f;--mut:#5b6b80;--line:#d7e0ec;--blue:#1450a0;--blue2:#0d3a78;--cyan:#0e7c86;--ok:#12805c;--okbg:#e2f4ec;--bad:#c0392b;--badbg:#fdecea;--amber:#9a6200;--amberbg:#fff3d6;--grid:rgba(20,80,160,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1626;--card:#142238;--ink:#e8eff8;--mut:#9db0c6;--line:#2a3d5c;--blue:#5b9bf5;--blue2:#8fbcff;--cyan:#3ec6d4;--ok:#4ade9e;--okbg:#123528;--bad:#ff8a7a;--badbg:#3d1d18;--amber:#ffcf6e;--amberbg:#3a2f12;--grid:rgba(120,170,255,.08)}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input{font:inherit}button{cursor:pointer;min-height:44px}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 90px}
+.hero{background:linear-gradient(135deg,var(--blue2),#1450a0 60%,#0e7c86);color:#fff;border-radius:18px;padding:20px 18px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;opacity:.9}
+.hero>*{position:relative}
+.hero h1{margin:0 0 6px;font-size:26px;letter-spacing:.02em}
+.hero p{margin:0;font-size:14.5px;line-height:1.65;opacity:.95}
+.stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:8px 12px;font-size:13px}
+.stat b{font-size:19px;display:block}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:14px 2px 4px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .4s}
+.barlab{font-size:12.5px;color:var(--mut);margin:0 2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 2px 6px}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 15px;font-size:14.5px;font-weight:600}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab .n{opacity:.75;font-weight:400;font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-top:12px;box-shadow:0 4px 18px rgba(10,40,90,.06)}
+.qmeta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut);margin-bottom:10px;flex-wrap:wrap}
+.tag{background:var(--amberbg);color:var(--amber);border-radius:99px;padding:2px 10px;font-weight:700}
+.qtext{font-size:18px;line-height:1.75;font-weight:600;margin:0 0 14px}
+.qtext .blank{color:var(--blue);border-bottom:2px solid var(--blue);padding:0 14px}
+.opts{display:grid;gap:10px}
+@media(min-width:640px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt{text-align:left;background:var(--bg);border:1.5px solid var(--line);color:var(--ink);border-radius:14px;padding:13px 15px;font-size:16px;line-height:1.55;display:flex;gap:10px;align-items:flex-start}
+.opt .k{font-weight:800;color:var(--blue);flex:0 0 auto}
+.opt:disabled{cursor:default;opacity:1}
+.opt.right{background:var(--okbg);border-color:var(--ok)} .opt.right .k{color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)} .opt.wrong .k{color:var(--bad)}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.judge .opt{justify-content:center;font-size:22px;font-weight:800;padding:18px}
+.feedback{margin-top:16px;border-radius:14px;padding:15px 16px;line-height:1.75;font-size:15px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--okbg)} .feedback.bad{background:var(--badbg)}
+.feedback h3{margin:0 0 6px;font-size:16px}
+.feedback p{margin:6px 0}
+.variant{margin-top:10px;background:var(--card);border:1px dashed var(--cyan);border-radius:12px;padding:11px 13px}
+.variant b{color:var(--cyan)}
+.navrow{display:flex;gap:10px;margin-top:18px}
+.btn{flex:1;border:none;border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;background:var(--blue);color:#fff}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.dot{width:36px;height:36px;min-height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--mut);font-size:13px;font-weight:700;padding:0}
+.dot.cur{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 2px var(--grid)}
+.dot.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.dot.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fillgrid{display:grid;gap:12px}
+@media(min-width:640px){.fillgrid{grid-template-columns:1fr 1fr}}
+.fillitem label{display:block;font-size:14px;color:var(--mut);margin-bottom:5px;font-weight:600}
+.fillitem input{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px;min-height:48px}
+.fillitem input.right{border-color:var(--ok);background:var(--okbg)}
+.fillitem input.wrong{border-color:var(--bad);background:var(--badbg)}
+.ansline{font-size:13.5px;margin-top:5px;color:var(--mut)} .ansline b{color:var(--ok)}
+.diagram{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 0 14px;text-align:center}
+.diagram svg{max-width:100%;height:auto}
+.diagram figcaption{font-size:12.5px;color:#5b6b80;margin-top:4px}
+.stepfig{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:8px 6px 4px;margin:0 0 12px}
+.stepfig svg{width:100%;height:auto;display:block}
+.fig .base{stroke:#7a8aa0;stroke-width:2}
+.fig .ln{fill:none;stroke:#1e3a5f;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.fig .thin{stroke-width:1.6}
+.fig .aux{stroke-dasharray:7 6;stroke-width:1.8}
+.fig .shape{fill:rgba(20,80,160,.10)}
+.fig .shape2{fill:rgba(14,124,134,.13)}
+.fig .pt{fill:#1e3a5f;stroke:#fff;stroke-width:1.5}
+.fig text{font-size:22px;fill:#16283f;font-style:italic}
+.fig .lab{font-weight:700}
+.fig .note{font-size:20px;font-style:normal}
+.fig .tagbg{fill:#334155}
+.fig .tagtext{font-size:19px;font-weight:800;fill:#fff;font-style:normal}
+.fig .old .ln{stroke:#3d4c63;stroke-width:3}
+.fig .old .pt{fill:#3d4c63}
+.fig .old text{fill:#3d4c63}
+.fig .old .tagbg,.fig .old .tagtext{display:none}
+.fig .cur .ln{stroke:#d92323;stroke-width:4.4}
+.fig .cur .thin{stroke-width:2.2}
+.fig .cur .shape,.fig .cur .shape2{fill:rgba(217,35,35,.13);stroke:#d92323}
+.fig .cur .pt{fill:#d92323}
+.fig .cur text{fill:#b91c1c}
+.fig .cur .tagbg{fill:#d92323}
+.fig .cur .tagtext{fill:#fff}
+.steptrack{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.steptrack span{flex:1 1 0;min-width:52px;text-align:center;font-size:12.5px;font-weight:700;border-radius:10px;padding:7px 2px;background:var(--bg);color:var(--mut);border:1.5px solid var(--line)}
+.steptrack span.done{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.steptrack span.now{background:#d92323;color:#fff;border-color:#d92323}
+.stepcap{font-size:15.5px;line-height:1.65;margin:2px 4px 10px}
+.stepcap b{color:#d92323}
+.stepcap .done-list{display:block;font-size:13px;color:var(--mut);margin-top:4px;line-height:1.6}
+.stepnav{display:flex;gap:10px;margin-bottom:14px}
+.stepnav .btn{padding:12px 10px}
+.mnemonic{background:var(--amberbg);border-radius:14px;padding:14px 16px;line-height:1.75;font-size:15.5px;margin-bottom:14px}
+.mnemonic b{color:var(--amber)}
+.step{border:1.5px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.step>button{width:100%;text-align:left;background:var(--bg);border:none;color:var(--ink);padding:13px 15px;font-size:15.5px;font-weight:700;display:flex;gap:10px;align-items:center}
+.step .num{background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center;font-size:13px}
+.step .body{display:none;padding:13px 16px;line-height:1.8;font-size:15px}
+.step.open .body{display:block}
+.step .chev{margin-left:auto;color:var(--mut)}
+.pitfall{background:var(--badbg);border-radius:12px;padding:12px 15px;line-height:1.75;font-size:15px;margin-top:12px}
+.pitfall b{color:var(--bad)}
+.route{display:grid;gap:10px;margin-top:14px}
+@media(min-width:640px){.route{grid-template-columns:1fr 1fr}}
+.route div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 15px;line-height:1.7;font-size:14.5px}
+.route b{color:var(--blue)}
+h2.sec{font-size:19px;margin:22px 2px 0}
+p.lead{line-height:1.8;font-size:15.5px;margin:10px 2px}
+.wrongitem{width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);color:var(--ink);border-radius:14px;padding:13px 15px;margin-bottom:10px;line-height:1.6;font-size:15px}
+.wrongitem b{color:var(--bad)}
+.empty{text-align:center;color:var(--mut);padding:34px 10px;line-height:1.8;font-size:15.5px}
+.scorebig{font-size:44px;font-weight:900;color:var(--blue);text-align:center;margin:8px 0}
+.center{text-align:center}
+.small{font-size:13px;color:var(--mut);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>画法几何保过刷题场</h1>
+    <p>2023 年北方工业大学真题客观题全收录（单选 18 分＋填空 24 分＋判断 20 分＝62 分），再加 10 道按大连理工大学《画法几何学》图册章节体系整理的高频大题。每题都有解析和变式，点开就能做、做完立刻判。</p>
+    <div class="stats">
+      <div class="stat"><b id="stScore">0 / 62</b>客观题得分</div>
+      <div class="stat"><b id="stDone">0 / 26</b>客观题已做</div>
+      <div class="stat"><b id="stWrong">0</b>错题待重练</div>
+      <div class="stat"><b id="stBig">0 / 10</b>大题已过</div>
+    </div>
+  </header>
+  <section class="card" style="margin-top:14px">
+    <h2 class="sec" style="margin-top:0">开头先看懂：W / V / H 三面投影体系</h2>
+    <figure class="diagram"><svg viewBox="0 0 640 300" width="640" role="img" aria-label="W V H 三面投影体系与展开图">
+    <polygon points="90,40 250,40 250,170 90,170" fill="rgba(20,80,160,.10)" stroke="#1450a0" stroke-width="2"/>
+    <polygon points="90,170 250,170 310,235 150,235" fill="rgba(14,124,134,.12)" stroke="#0e7c86" stroke-width="2"/>
+    <polygon points="250,40 310,105 310,235 250,170" fill="rgba(154,98,0,.12)" stroke="#9a6200" stroke-width="2"/>
+    <text x="155" y="65" font-size="20" fill="#1450a0">V 正面</text>
+    <text x="175" y="215" font-size="20" fill="#0e7c86">H 水平面</text>
+    <text x="262" y="130" font-size="18" fill="#9a6200">W 侧面</text>
+    <circle cx="190" cy="105" r="5" fill="#c0392b"/><text x="198" y="100" font-size="17">a′</text>
+    <circle cx="215" cy="200" r="5" fill="#c0392b"/><text x="223" y="198" font-size="17">a</text>
+    <circle cx="282" cy="140" r="5" fill="#c0392b"/><text x="288" y="135" font-size="17">a″</text>
+    <text x="70" y="275" font-size="16">空间三面：V 竖、H 平、W 侧</text>
+    <line x1="360" y1="150" x2="600" y2="150" stroke="#333" stroke-width="2"/><text x="600" y="142" font-size="16">OX</text>
+    <line x1="540" y1="30" x2="540" y2="270" stroke="#333" stroke-width="2"/><text x="548" y="40" font-size="16">OZ</text>
+    <text x="430" y="70" font-size="20" fill="#1450a0">V</text>
+    <text x="430" y="235" font-size="20" fill="#0e7c86">H</text>
+    <text x="565" y="235" font-size="20" fill="#9a6200">W</text>
+    <circle cx="460" cy="90" r="5" fill="#c0392b"/><text x="468" y="86" font-size="17">a′</text>
+    <circle cx="460" cy="210" r="5" fill="#c0392b"/><text x="468" y="208" font-size="17">a</text>
+    <circle cx="575" cy="90" r="5" fill="#c0392b"/><text x="582" y="86" font-size="17">a″</text>
+    <line x1="460" y1="90" x2="460" y2="210" stroke="#999" stroke-dasharray="6 5"/>
+    <line x1="460" y1="90" x2="575" y2="90" stroke="#999" stroke-dasharray="6 5"/>
+    <line x1="540" y1="210" x2="575" y2="175" stroke="#999" stroke-dasharray="6 5"/>
+    <text x="375" y="275" font-size="16">展开：H 绕 OX 向下，W 绕 OZ 向右</text>
+    </svg><figcaption>长对正（a′与 a 上下对齐）· 高平齐（a′与 a″ 等高）· 宽相等（a 到 OX 距离＝a″到 OZ 距离）</figcaption></figure>
+  </section>
+
+  <div class="bar"><i id="prog"></i></div>
+  <p class="barlab" id="progLab">保过路线：客观题拿满＋大题步骤分。先刷单选，再判断、填空，最后攻大题。</p>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <p class="small" style="margin-top:20px">真题来源：你提供的 2023 年秋季北方工业大学《画法几何学》试卷照片（照片只到判断题，后面大题未拍）。大题按大连理工大学《画法几何学／习题集》章节体系（点、直线、平面、相对位置、投影变换、基本立体、截交贯穿、两立体相交）自创变式，不复制图册原题。进度保存在本机浏览器（localStorage），退出微信重进可继续；换手机不互通。微信版可直接转发链接。</p>
+</div>
+
+<script>
+/* ---------- SVG 示意图 ---------- */
+function svg(inner,vb){return '<svg viewBox="'+(vb||'0 0 640 240')+'" width="640" role="img" aria-label="投影示意图">'+inner+'</svg>'}
+var AX='<line x1="20" y1="120" x2="620" y2="120" stroke="#333" stroke-width="2"/><text x="600" y="112" font-size="17" fill="#333">OX</text>';
+function L(x1,y1,x2,y2,c,w,d){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(c||'#1450a0')+'" stroke-width="'+(w||2.5)+'"'+(d?' stroke-dasharray="6 5"':'')+'/>'}
+function T(x,y,s,c){return '<text x="'+x+'" y="'+y+'" font-size="17" fill="'+(c||'#16283f')+'" font-style="italic">'+s+'</text>'}
+function P(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#c0392b"/>'}
+var FIG_FILL1=svg(AX
+ +L(60,95,140,35)+T(48,100,"a′")+T(142,32,"b′")+L(60,150,140,195)+T(48,148,"a")+T(142,200,"b")
+ +L(230,30,230,95)+T(236,34,"c′")+T(236,100,"d′")+L(230,145,230,210)+T(236,150,"d")+T(236,215,"c")
+ +L(330,95,410,35)+T(318,100,"e′")+T(412,32,"f′")+L(330,175,410,175)+T(318,180,"e")+T(412,180,"f")
+ +L(500,60,575,60)+T(486,65,"g′")+T(578,65,"h′")+L(500,175,575,175)+T(486,180,"g")+T(578,180,"h")
+ +T(85,228,"AB")+T(215,228,"CD")+T(355,228,"EF")+T(522,228,"GH"));
+var FIG_FILL2=svg(
+  '<text x="70" y="225" font-size="16" fill="#333">(1)</text><text x="300" y="225" font-size="16" fill="#333">(2)</text><text x="520" y="225" font-size="16" fill="#333">(3)</text>'
+ +L(20,120,200,120,'#333',2)+T(4,125,"X")+L(240,120,430,120,'#333',2)+T(224,125,"X")+L(470,120,630,120,'#333',2)+T(454,125,"X")
+ /* (1) 平行 */
+ +L(55,85,120,25)+T(40,90,"a′")+T(122,22,"b′")+L(80,100,145,40,'#0e7c86')+T(66,105,"c′")+T(147,38,"d′")
+ +L(55,85,55,150,'#999',1.5,1)+L(120,25,120,185,'#999',1.5,1)+L(80,100,80,165,'#999',1.5,1)+L(145,40,145,205,'#999',1.5,1)
+ +L(55,150,145,205)+T(40,155,"a")+T(147,210,"b")+T(70,175,"c")+T(128,192,"d")
+ /* (2) 交叉 */
+ +L(275,35,375,50)+T(258,38,"a′")+T(378,48,"b′(d′)")
+ +L(275,95,375,50,'#0e7c86')+T(258,100,"c′")
+ +L(275,35,275,190,'#999',1.5,1)+L(375,50,375,205,'#999',1.5,1)
+ +L(275,190,375,150)+T(240,195,"a(c)")+T(378,152,"d")
+ +L(275,190,375,205,'#0e7c86')+T(378,210,"b")
+ /* (3) 交叉 */
+ +L(500,115,585,35)+T(484,120,"c′")+T(588,32,"b′(d′)")
+ +L(545,80,560,205,'#0e7c86')+T(515,78,"(a′)")+T(548,92,"b′")+T(562,150,"a")+T(562,212,"b")
+ +L(500,150,585,205)+T(484,155,"c"));
+
+/* ---------- 题库 ---------- */
+var CHOICE=[
+{q:"如果 A 点在 V 投影面上，则（　）。",o:["A 点的 x 坐标为 0","A 点的 y 坐标为 0","A 点的 z 坐标为 0","A 点的 x、y、z 坐标都不为 0"],a:1,
+ e:"V 面就是 xOz 平面，点落在 V 面上，离 V 面的距离为 0，所以 y＝0。",v:"点在 H 面上 → z＝0；点在 W 面上 → x＝0；点在 OX 轴上 → y＝z＝0。"},
+{q:"一般工程投影 H、V、W 三视图是（　）的投影。",o:["正投影法","斜投影法","中心投影法","轴侧投影法"],a:0,
+ e:"三视图用的是平行光线垂直照向投影面，即正投影法，所以长对正、高平齐、宽相等。",v:"透视图用中心投影法；轴测图是平行投影，但不是三视图。"},
+{q:"下列直线中，哪个直线不是与正平面（V 面）平行的直线（　）。",o:["铅垂线","正平线","侧垂线","水平线"],a:3,
+ e:"铅垂线 ⊥H、∥V 和 W；正平线 ∥V；侧垂线 ⊥W、∥V 和 H；水平线只保证 ∥H，不保证 ∥V。",v:"与 H 面平行的有：水平线、正垂线、侧垂线。与 W 面平行的有：侧平线、铅垂线、正垂线。"},
+{q:"已知点 A（3，7，6）和点 B（3，7，10），关于点 A 和 B 的相对位置，哪一是正确的？（　）",o:["点 A 在点 B 前方，且重影在 OZ 轴上","点 B 在点 A 前方，且重影点在 V 面上","点 B 在点 A 上方，且重影于 V 面上","点 A 在点 B 下方，且重影于 H 面上"],a:3,
+ e:"x、y 相同、z 不同：B 的 z 更大，B 在 A 正上方。两点 H 投影重合（重影于 H 面），V 投影上下分开。",v:"x、z 同 y 不同 → 前后关系、重影于 V 面；y、z 同 x 不同 → 左右关系、重影于 W 面。"},
+{q:"下列哪一组直线能在侧立投影面（W 面）内反映实长（　）。",o:["侧垂线和铅垂线","水平线和侧平线","正垂线和侧平线","水平线和正垂线"],a:2,
+ e:"与 W 面平行的线在 W 面上反映实长：侧平线、正垂线、铅垂线。侧垂线 ⊥W，在 W 面上积聚成点，最先排除 A。",v:"H 面实长：水平线、正垂线、侧垂线；V 面实长：正平线、铅垂线、侧垂线。"},
+{q:"两个铅垂面的交线是一条（　）。",o:["铅垂线","水平线","正平线","正垂线"],a:0,
+ e:"两个平面都垂直于 H 面，它们的交线也垂直于 H 面，所以是铅垂线。",v:"两个正垂面的交线是正垂线；铅垂面与正垂面的交线一般是一般位置线。"},
+{q:"若平面垂直于 H 面、倾斜于 V 面和 W 面，则其水平面投影积聚成一直线，该直线与 OX 轴的夹角反映了该平面对（　）。",o:["H 面的倾角","V 面的倾角","W 面的倾角","不能确定"],a:1,
+ e:"这是铅垂面，对 H 面倾角恒为 90°。积聚线与 OX 轴的夹角，反映的是平面对 V 面的倾角。",v:"正垂面：V 投影积聚线与 OX 轴夹角＝对 H 面倾角。"},
+{q:"下列哪一组几何元素不一定能表示平面？（　）",o:["不属于同一直线的三点","一直线和不属于该直线的一点","任意位置的两条直线","任一平面图形"],a:2,
+ e:"任意两条直线可能是交叉（异面）的，定不了一个平面；只有平行或相交的两条直线才能定平面。",v:"能定平面的组合：不共线三点、一直线＋线外一点、两平行线、两相交线、任一平面图形。"},
+{q:"圆柱与平面相交，截交线不可能是（　）。",o:["双曲线","矩形","椭圆","圆"],a:0,
+ e:"截平面 ∥ 圆柱轴线 → 矩形；倾斜于轴线 → 椭圆；⊥ 轴线 → 圆。双曲线是圆锥的截交线，圆柱截不出来。",v:"圆锥截交五种：圆、椭圆、抛物线、双曲线、过锥顶时的三角形。"}
+];
+var FILL=[
+{q:"下图中 AB 是＿＿线，CD 是＿＿线，EF 是＿＿线，GH 是＿＿线。",fig:FIG_FILL1,cap:"上排为 V 投影（带 ′），下排为 H 投影，中间横线为 OX 轴",
+ blanks:[{lab:"AB 是＿＿线",ans:["一般位置","一般位置线","一般线"]},{lab:"CD 是＿＿线",ans:["侧平","侧平线"]},{lab:"EF 是＿＿线",ans:["正平","正平线"]},{lab:"GH 是＿＿线",ans:["侧垂","侧垂线"]}],
+ e:"认线口诀「看积聚和平行」：AB 两投影都斜 → 一般位置线；CD 两投影都 ⊥OX（x 不变）→ 侧平线；EF 的 H 投影 ∥OX、V 投影斜 → 正平线；GH 两投影都 ∥OX → 侧垂线。",
+ v:"正面投影积聚成点＝正垂线；水平投影积聚成点＝铅垂线；V 投影 ∥OX、H 投影斜＝水平线。"},
+{q:"判别 AB 与 CD 两直线的相对位置（平行、相交、交叉）。",fig:FIG_FILL2,cap:"三组图从左到右为（1）（2）（3）",
+ blanks:[{lab:"（1）",ans:["平行"]},{lab:"（2）",ans:["交叉"]},{lab:"（3）",ans:["交叉"]}],
+ e:"（1）两组同面投影分别平行 → 平行。（2）V 投影交于 b′(d′)、H 投影交于 a(c)，两个交点的 x 坐标不对应，不是同一个点 → 交叉。（3）a′ 落在 c′d′ 上，但 H 投影交点不在 a 处，不对应 → 交叉。记住：相交必须两组投影交点连线 ⊥OX（长对正）。",
+ v:"投影看似平行、但其中一条是侧平线时，必须补 W 投影验证，不能直接判平行。"},
+{q:"平面内对 V 面的最大斜度线与平面内的＿＿线垂直。",
+ blanks:[{lab:"与平面内的＿＿线垂直",ans:["正平","正平线"]}],
+ e:"对哪个投影面的最大斜度线，就垂直于平面内对那个面的平行线：对 V 面 → 垂直于正平线。",
+ v:"对 H 面的最大斜度线 ⊥ 平面内水平线；最大斜度线对投影面的倾角就是平面对该面的倾角。"},
+{q:"空间的平面与投影面相交，其交线称为平面的＿＿。",
+ blanks:[{lab:"称为平面的＿＿",ans:["迹线"]}],
+ e:"平面与投影面的交线叫迹线，如水平迹线、正面迹线。",
+ v:"直线与投影面的交点叫迹点。"},
+{q:"判别可见性的原理是利用＿＿。",
+ blanks:[{lab:"利用＿＿",ans:["重影点"]}],
+ e:"两元素投影重合处形成重影点，比较坐标大小判谁可见、谁被挡。",
+ v:"H 投影重影看 z：z 大者（在上面）可见；V 投影重影看 y：y 大者（在前面）可见。"},
+{q:"直线与立体表面相交，产生交点，称为＿＿。",
+ blanks:[{lab:"称为＿＿",ans:["贯穿点"]}],
+ e:"直线穿入、穿出立体表面的交点叫贯穿点。",
+ v:"平面与立体的交线叫截交线；两立体表面的交线叫相贯线。三个名字别混。"},
+{q:"工程上求一般位置线段实长和对投影面的夹角常用的方法为＿＿。",
+ blanks:[{lab:"常用方法为＿＿",ans:["直角三角形法","直角三角形"]}],
+ e:"直角三角形法：一条直角边取投影长，另一条取两端点坐标差，斜边就是实长，夹角就是倾角。",
+ v:"也可以用换面法；求对 H 面倾角 α 用 H 投影长＋Δz，求对 V 面倾角 β 用 V 投影长＋Δy。"}
+];
+var JUDGE=[
+{q:"两直线可确定一平面。",a:false,e:"交叉（异面）的两条直线定不了平面，必须平行或相交才行。",v:"「两平行线可确定一平面」是 √；「两相交线可确定一平面」也是 √。"},
+{q:"若两直线在三个投影面的投影都分别相互平行，则该两直线平行。",a:true,e:"三面投影都分别平行，两直线必平行。",v:"只两面投影平行、且是侧平线时不一定平行，要补第三面投影。"},
+{q:"空间交叉垂直的两直线在任意投影面上的投影仍然垂直。",a:false,e:"直角投影定理有条件：两直线中至少一条平行于该投影面，投影才保持直角。",v:"「一边 ∥H 面时，H 投影垂直」是 √，这正是作垂线题的依据。"},
+{q:"如果两条直线在两个投影面上相交，则此两条直线一定相交。",a:false,e:"两个投影交点必须长对正、对应同一个空间点才算相交；交点不对应就是交叉。",v:"「交点对应、连线 ⊥OX，则两直线相交」是 √。"},
+{q:"平面的最大斜度线是该平面上所有直线与投影面夹角最大的直线。",a:true,e:"最大斜度线对投影面的倾角，就是平面对该投影面的倾角。",v:"平面内水平线对 H 面的倾角为 0，是最小的；最大斜度线与它垂直。"},
+{q:"如果直线在 V 投影面和 H 投影面的投影均垂直于 OX 轴，则必是侧平线。",a:true,e:"两投影都 ⊥OX 说明 x 坐标不变，直线平行于 W 面，是侧平线。",v:"两投影均 ∥OX 的是侧垂线，别记反。"},
+{q:"若两平面互相垂直，则由属于第一个平面的任意一点向第二个平面所作的垂线一定属于第一个平面。",a:false,e:"只有当垂线本身落在第一个平面内时才成立；任取一点作的垂线一般不在该平面内。正确定理是：平面内垂直于两面交线的直线，垂直于另一平面。",v:"「在一平面内作垂直于两平面交线的直线，则该线 ⊥ 另一平面」是 √。"},
+{q:"若一直线垂直于一平面，则包含这条直线的所有平面都垂直于该平面。",a:true,e:"过垂线的平面里含有一条垂直于原平面的直线，所以该平面与原平面垂直。",v:"这也是「过直线作平面垂直于已知平面」一类题的依据。"},
+{q:"求解线段实长，倾角 α 的对边长度是线段两端点的 x 坐标差。",a:false,e:"对 H 面倾角 α 的对边是 Δz（两端点 z 坐标差）；Δx 用在对 W 面的倾角上。",v:"对 V 面倾角 β 的对边是 Δy。口诀：倾角对哪个面，对边就用垂直于那个面的坐标差。"},
+{q:"过一般位置直线总可作投影面垂直面。",a:true,e:"过一般位置直线可以作铅垂面（或正垂面、侧垂面），总是做得出来。",v:"过一般位置直线不一定能作投影面平行面。"}
+];
+var BIG=[
+{t:"直角三角形法求实长与倾角",fig:"tri",cap:"左：AB 的两投影；右：直角三角形，斜边即实长",
+ k:"看到「求实长／求倾角」先想直角三角形法：一边投影长，一边坐标差，斜边实长。",
+ pit:"Δz 在 V 投影量（高度差），别量成 Δy；求 β 时换成 a′b′ 长＋Δy。",
+ v:"变式：求对 V 面倾角 β，用 V 投影长 a′b′ 作一边、Δy 作另一边，斜边仍是实长。"},
+{t:"换面法求平面倾角与实形",fig:"chg",cap:"新轴 X₁ 垂直于平面内水平线的 H 投影，平面在新投影面积聚成线",
+ k:"一次换面变垂面（量倾角），二次换面变平行面（得实形）。",
+ pit:"新轴方向别画反：第一次必须垂直于面内平行线的投影；求点时「长对正、距轴等」逐点搬。",
+ v:"变式：只求倾角一次换面就够；求点到平面距离，先把平面换成垂面，距离直接量。"},
+{t:"点到平面的距离",fig:"dist",cap:"过点 K 作平面垂线，垂足与 K 的距离即所求",
+ k:"作垂线（投影垂直于面内平行线）→ 求垂足 → 直角三角形量实长。",
+ pit:"垂线投影不能直接垂直于平面任意一条边的投影，必须垂直于面内平行线（水平线／正平线）的同面投影。",
+ v:"变式：两平行平面之间的距离，转化为任取一点到另一平面的距离。"},
+{t:"直线与平面交点＋可见性",fig:"lineplane",cap:"交点 K 两侧，直线一段可见、一段被平面挡住",
+ k:"过线作辅助垂面 → 求辅助面与平面的交线 → 交线与直线的交点就是所求。",
+ pit:"可见性只判交点两侧各取一对重影点比较坐标，别整段凭感觉画虚线。",
+ v:"变式：直线与特殊位置平面相交，直接用平面的积聚性读交点，不用辅助面。"},
+{t:"两平面交线",fig:"twoplane",cap:"交线由两个共有点确定",
+ k:"找两个共有点，连起来就是交线；每个共有点都是一条边线与另一平面的交点。",
+ pit:"有一面是特殊位置平面时，先用积聚性：交线的一个投影必落在积聚投影上。",
+ v:"变式：一面是铅垂面，交线的 H 投影直接在积聚线上，只需再定 V 投影。"},
+{t:"平面立体截交（三棱锥被正垂面截）",fig:"pyramid",cap:"截平面 V 投影积聚，棱线交点直接读出",
+ k:"截平面积聚的那个投影上读交点，长对正落到另一投影的对应棱线上，连成多边形。",
+ pit:"截面是几边形，就数几个交点；漏一个点整题垮。截后棱线该去掉的部分别留。",
+ v:"变式：棱柱截交同理；截平面换成铅垂面时，先在 H 投影读交点。"},
+{t:"圆柱截交（斜截）",fig:"cyl",cap:"斜截圆柱的截交线是椭圆",
+ k:"先判形状，再找特殊点，最后补一般点光滑连线。",
+ pit:"椭圆长短轴方向别画反：长轴在截平面倾斜方向上；轮廓线切点处要相切光滑。",
+ v:"变式：组合截切（几个截平面）分段画，每段先判形状再找分界点。"},
+{t:"两圆柱正交相贯",fig:"inter",cap:"小圆柱竖置、大圆柱横置，相贯线为空间曲线",
+ k:"利用小圆柱的积聚性定一投影；特殊点先行，一般点表面取点；相贯线向大圆柱轴线方向弯。",
+ pit:"弯曲方向记牢：相贯线向大圆柱轴线方向弯，画反了整题错。",
+ v:"变式：等径正交相贯，相贯线投影退化为直线（45°）；圆柱与圆锥相贯用辅助平面法（水平面截两体都得圆）。"},
+{t:"直线与立体贯穿点",fig:"pierce",cap:"直线穿入、穿出各一个贯穿点，体内段不可见",
+ k:"过线作辅助面 → 求截交线 → 截交线与直线的交点就是贯穿点。",
+ pit:"贯穿点个数先数清：穿棱锥可能穿棱面也可能穿底面，别漏。",
+ v:"变式：直线穿圆柱时，利用圆柱的积聚性直接定贯穿点投影。"},
+{t:"平面内取点取线＋平行垂直",fig:"inplane",cap:"点 K 落在平面内一条水平线上，才算在平面内",
+ k:"点在平面内 ⇔ 点在平面内一条直线上；线面平行 ⇔ 线平行于面内一条直线。",
+ pit:"判断点是否在平面内，不能只看一个投影落在三角形内，两个投影都要落在面内同一直线上。",
+ v:"变式：过点作平面平行于已知平面；过直线作平面垂直于已知平面（过线作平面含已知平面的垂线）。"}
+];
+
+/* ---------- 大题分步作图：每步一张图，当前步新画元素红色，已完成步灰色 ---------- */
+function G(s,c,inner){return s>c?"":'<g class="'+(s===c?"cur":"old")+'">'+inner+"</g>"}
+function LN(x1,y1,x2,y2,c){return '<line class="ln '+(c||"")+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>'}
+function PL(pts,c){return '<polyline class="ln '+(c||"")+'" points="'+pts+'"/>'}
+function PG(pts,c){return '<polygon class="ln shape '+(c||"")+'" points="'+pts+'"/>'}
+function PA(d,c){return '<path class="ln '+(c||"")+'" d="'+d+'"/>'}
+function EL(cx,cy,rx,ry,c,tr){return '<ellipse class="ln '+(c||"")+'" cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'"'+(tr?' transform="'+tr+'"':"")+"/>"}
+function PT(x,y){return '<circle class="pt" cx="'+x+'" cy="'+y+'" r="4.5"/>'}
+function TX(x,y,s,c,a){return '<text class="'+(c||"lab")+'" x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':"")+">"+s+"</text>"}
+function TAG(x,y,s){
+  var w=28;for(var i=0;i<s.length;i++)w+=s.charCodeAt(i)>255?20:11;
+  return '<rect class="tagbg" x="'+(x-w/2)+'" y="'+(y-18)+'" width="'+w+'" height="36" rx="18"/>'
+    +'<text class="tagtext" x="'+x+'" y="'+(y+1)+'" text-anchor="middle" dominant-baseline="middle">'+s+"</text>";
+}
+function AXES(y){y=y||165;return '<line class="base" x1="25" y1="'+y+'" x2="615" y2="'+y+'"/>'
+  +TX(592,y-8,"OX","note")+TX(32,y-118,"V","note")+TX(32,y+128,"H","note")}
+function PJ(x,y1,y2){return LN(x,y1,x,y2,"aux thin")}
+function FIGSVG(inner){return '<svg class="fig" viewBox="0 0 640 330" role="img" aria-label="分步作图示意图">'+inner+"</svg>"}
+
+var BIGSTEPS=[
+[["已知两投影","先认清 a′b′（V 投影）和 ab（H 投影），两端点长对正。"],
+ ["量投影长 ab","求对 H 面倾角 α，就量 H 投影 ab 的长，作一条直角边。"],
+ ["量高度差 Δz","Δz＝|zA−zB|，在 V 投影里量 a′、b′ 到 OX 轴距离之差。"],
+ ["作两直角边","一条边等于 ab 长，另一条等于 Δz，夹直角。"],
+ ["连斜边读结果","斜边就是实长，斜边与 ab 边的夹角就是倾角 α。"]],
+[["已知 △ABC","先画出三角形的 V、H 两投影，标好 a、b、c。"],
+ ["作面内水平线","在面内作水平线 DE：d′e′∥OX，再对应出 de。"],
+ ["作新轴 X₁","新轴 X₁ 垂直于 de，换一个与 H 面垂直的新面 V₁。"],
+ ["逐点换面","各点到 X₁ 的距离等于原 z，逐点搬过去，平面积聚成线。"],
+ ["量倾角 α","积聚线与 X₁ 的夹角就是平面对 H 面的倾角。求实形再作 X₂∥积聚线换一次。"]],
+[["已知点 K 与平面","平面 △ABC 和点 K 的两投影先标清。"],
+ ["作面内平行线","面内作水平线 DE 和正平线 FG，作为作垂线的依据。"],
+ ["过 K 作垂线","垂线投影垂直于面内平行线同面投影：k′⊥f′g′，k⊥de。"],
+ ["求垂足 M","过垂线作辅助面，求交线定垂足 M（方法同大题 4）。"],
+ ["量 KM 实长","直角三角形法求 KM 实长，就是点到平面的距离。"]],
+[["已知直线与平面","直线 EF 穿过平面 △ABC，先画两投影。"],
+ ["过线作辅助面","过 EF 作铅垂面，它在 H 面上积聚成线 ef。"],
+ ["求辅助面交线","辅助面与已知平面的交线是 GH，H 投影落在 ef 上。"],
+ ["定交点 K","交线 GH 与直线 EF 的交点 K，就是线面交点。"],
+ ["判可见性","交点一侧可见画实线，另一侧被挡画虚线，用重影点判。"]],
+[["已知两平面","两个三角形平面的两投影先画清。"],
+ ["找第一个共有点","一条边线与另一平面相交，得共有点 M。"],
+ ["找第二个共有点","再取一条边线求交点，得共有点 N。"],
+ ["连交线 MN","连两个共有点，MN 就是两平面的交线。"],
+ ["判可见性","各边被挡的部分画虚线，用重影点逐段判。"]],
+[["已知三棱锥","棱锥 S-ABC 的 V、H 两投影，棱线 SA、SB、SC 标清。"],
+ ["作截平面","截平面是正垂面，在 V 投影里积聚成一条斜线。"],
+ ["V 投影读交点","积聚线与各棱线的交点 1′、2′、3′ 直接读出。"],
+ ["长对正落 H 投影","把交点长对正落到 H 投影对应棱线上，得 1、2、3。"],
+ ["连截交线","依次连 1、2、3 成截交多边形，补齐截后轮廓。"]],
+[["已知圆柱两投影","V 投影是矩形，H 投影是圆，轴线画点画线。"],
+ ["作截平面","截平面斜截圆柱：倾斜于轴线，截交线是椭圆。"],
+ ["找特殊点","最高、最低、最前、最后点先定准。"],
+ ["素线法取一般点","在圆柱面上取素线，求一般点补密。"],
+ ["光滑连椭圆","按顺序光滑连接，右侧是截交线实形椭圆。"]],
+[["已知两圆柱","大圆柱横置、小圆柱竖置，正交相贯。"],
+ ["定特殊点","轮廓线上的点和最高、最低点先求出。"],
+ ["表面取一般点","在小圆柱面上取素线，求相贯线一般点。"],
+ ["光滑连相贯线","按顺序光滑连接成空间曲线。"],
+ ["查弯曲方向","相贯线向大圆柱轴线方向弯，画反整题错。"]],
+[["已知直线与棱锥","直线 EF 穿过三棱锥，先画两投影。"],
+ ["过线作辅助面","过 EF 作铅垂面，H 投影积聚成线 ef。"],
+ ["求辅助面截交线","辅助面截棱锥得截交三角形。"],
+ ["定贯穿点","截交线与 EF 的交点 K、L，就是穿入、穿出点。"],
+ ["判可见性","体内一段 KL 不可见画虚线，外面判可见。"]],
+[["已知平面与 k′","只给了点 K 的 V 投影 k′，要在面内定出 k。"],
+ ["作面内水平线","过 k′ 作面内水平线 DE：d′e′∥OX，对应出 de。"],
+ ["长对正定 k","k 落在 de 上且与 k′ 长对正，点才算在平面内。"],
+ ["作线面平行","过 K 作线平行于面内一条线，该线就平行于平面。"],
+ ["作线面垂直","垂线投影垂直于面内平行线同面投影。"]]
+];
+
+var BIGDRAW=[
+function(c){return FIGSVG(AXES()
+ +G(0,c,PJ(140,70,205)+PJ(300,35,180)+LN(140,70,300,35)+LN(140,205,300,180)
+   +PT(140,70)+PT(300,35)+PT(140,205)+PT(300,180)
+   +TX(118,76,"a′")+TX(306,32,"b′")+TX(118,212,"a")+TX(306,188,"b")+TAG(220,22,"① 已知 a′b′、ab"))
+ +G(1,c,LN(140,205,140,240,"aux thin")+LN(300,180,300,216,"aux thin")+LN(140,233,300,208,"thin")
+   +TX(196,246,"ab 长","note")+TAG(220,296,"② 量 H 投影长 ab"))
+ +G(2,c,LN(140,70,332,70,"aux thin")+LN(300,35,332,35,"aux thin")+LN(346,35,346,70,"thin")
+   +TX(356,60,"Δz")+TAG(220,296,"③ 量 Δz＝|zA−zB|"))
+ +G(3,c,LN(430,255,575,255)+LN(575,255,575,180)+PL("553,255 553,233 575,233","thin")
+   +TX(482,280,"ab 长","note")+TX(584,222,"Δz")+TAG(502,306,"④ 作两直角边"))
+ +G(4,c,LN(430,255,575,180)+PA("M478,255 A48,48 0 0 0 470,232","thin")
+   +TX(486,250,"α")+TX(462,198,"实长","note")+TAG(502,306,"⑤ 斜边＝实长，夹角＝α")))},
+function(c){return FIGSVG(AXES()
+ +G(0,c,PJ(120,75,210)+PJ(250,40,245)+PJ(310,110,180)
+   +PG("120,75 250,40 310,110")+PG("120,210 250,245 310,180","shape2")
+   +TX(100,80,"a′")+TX(254,36,"b′")+TX(314,116,"c′")+TX(100,218,"a")+TX(254,262,"b")+TX(314,188,"c")
+   +TAG(215,20,"① 已知 △ABC 两投影"))
+ +G(1,c,LN(167,85,286,85)+LN(167,203,286,206)+PT(167,85)+PT(286,85)+PT(167,203)+PT(286,206)
+   +TX(146,80,"d′")+TX(290,80,"e′")+TX(146,222,"d")+TX(290,224,"e")
+   +TAG(215,20,"② 作面内水平线 DE"))
+ +G(2,c,LN(385,288,425,42)+TX(432,40,"X₁")+TX(448,70,"V₁","note")
+   +PL("398,228 412,214 426,228","thin")+TAG(500,306,"③ 作新轴 X₁⊥de"))
+ +G(3,c,LN(120,210,465,185,"aux thin")+LN(250,245,505,143,"aux thin")+LN(310,180,532,115,"aux thin")
+   +LN(450,200,545,100)+PT(465,185)+PT(505,143)+PT(532,115)
+   +TX(442,182,"a₁′")+TX(510,138,"b₁′")+TX(538,112,"c₁′")
+   +TAG(500,306,"④ 距轴等，逐点搬"))
+ +G(4,c,LN(450,200,405,247,"aux thin")+LN(450,200,545,100)
+   +PA("M428,222 A34,34 0 0 0 414,246","thin")+TX(432,240,"α")
+   +TAG(500,306,"⑤ 积聚线与 X₁ 夹角＝α")))},
+function(c){return FIGSVG(AXES()
+ +G(0,c,PG("110,80 260,45 320,115")+PG("110,215 260,250 320,190","shape2")
+   +PT(470,60)+PT(470,230)+PJ(470,60,230)
+   +TX(90,86,"a′")+TX(264,42,"b′")+TX(324,120,"c′")+TX(90,222,"a")+TX(264,266,"b")+TX(324,198,"c")
+   +TX(478,58,"k′")+TX(478,238,"k")+TAG(215,20,"① 已知平面与点 K"))
+ +G(1,c,LN(170,90,299,90)+LN(170,208,299,211)+LN(166,78,292,54)+LN(166,225,292,225)
+   +TX(146,86,"d′")+TX(303,86,"e′")+TX(146,226,"d")+TX(303,228,"e")
+   +TX(140,72,"f′")+TX(296,50,"g′")+TX(140,244,"f")+TX(296,244,"g")
+   +TAG(215,20,"② 作面内水平线、正平线"))
+ +G(2,c,LN(470,60,330,86)+LN(470,230,330,214)
+   +TX(392,58,"垂线","note")+TAG(430,306,"③ k′⊥f′g′，k⊥de"))
+ +G(3,c,PT(330,86)+PT(330,214)+PJ(330,86,214)
+   +TX(336,82,"m′")+TX(336,232,"m")+TX(300,196,"垂足 M","note")
+   +TAG(430,306,"④ 辅助面求垂足 M"))
+ +G(4,c,LN(430,300,560,300,"thin")+LN(560,300,560,256,"thin")+LN(430,300,560,256)
+   +TX(462,288,"KM 实长","note")+TAG(430,306,"⑤ 直角三角形量 KM")))},
+function(c){return FIGSVG(AXES()
+ +G(0,c,PG("110,95 260,40 340,110")+PG("110,200 260,275 340,205","shape2")
+   +LN(110,30,480,95)+LN(110,285,480,215)+PT(110,30)+PT(480,95)+PT(110,285)+PT(480,215)
+   +TX(88,36,"e′")+TX(486,100,"f′")+TX(88,292,"e")+TX(486,222,"f")
+   +TX(90,102,"a′")+TX(264,36,"b′")+TX(344,116,"c′")
+   +TAG(300,20,"① 已知直线 EF 与平面"))
+ +G(1,c,PG("110,30 480,95 480,165 110,165")+LN(110,285,480,215)
+   +TAG(300,306,"② 过 EF 作铅垂面"))
+ +G(2,c,LN(235,55,310,88)+LN(235,261,310,247)+PT(235,55)+PT(310,88)+PT(235,261)+PT(310,247)
+   +TX(212,50,"g′")+TX(314,92,"h′")+TX(212,280,"g")+TX(314,266,"h")
+   +TAG(300,306,"③ 求交线 GH"))
+ +G(3,c,PT(242,53)+PT(242,260)+PJ(242,53,260)
+   +TX(248,48,"k′")+TX(248,282,"k")+TAG(300,306,"④ GH 与 EF 交点 K"))
+ +G(4,c,LN(110,30,242,53)+LN(242,53,480,95,"aux")+LN(110,285,242,260)+LN(242,260,480,215,"aux")
+   +TX(140,22,"可见","note")+TX(400,78,"不可见","note")
+   +TAG(300,306,"⑤ 重影点判可见")))},
+function(c){return FIGSVG(AXES()
+ +G(0,c,PG("110,85 260,40 330,115")+PG("185,115 360,50 440,120","shape2")
+   +PG("110,215 260,250 330,195")+PG("185,245 360,210 440,255","shape2")
+   +TX(90,92,"a′")+TX(264,36,"b′")+TX(334,120,"c′")+TX(160,122,"d′")+TX(364,46,"e′")+TX(444,126,"f′")
+   +TX(90,222,"a")+TX(264,266,"b")+TX(334,202,"c")+TX(160,262,"d")+TX(364,228,"e")+TX(444,272,"f")
+   +TAG(275,20,"① 已知两平面"))
+ +G(1,c,PT(235,80)+PT(235,232)+PJ(235,80,232)+TX(214,74,"m′")+TX(214,252,"m")
+   +TAG(275,306,"② 边线交另一面得 M"))
+ +G(2,c,PT(335,98)+PT(335,218)+PJ(335,98,218)+TX(341,94,"n′")+TX(341,238,"n")
+   +TAG(275,306,"③ 再找共有点 N"))
+ +G(3,c,LN(235,80,335,98)+LN(235,232,335,218)+TX(268,72,"交线","note")
+   +TAG(275,306,"④ 连 MN 为交线"))
+ +G(4,c,LN(260,40,335,98,"aux")+LN(360,210,335,218,"aux")
+   +TX(120,140,"可见","note")+TX(452,150,"不可见","note")
+   +TAG(275,306,"⑤ 重影点判可见")))},
+function(c){return FIGSVG(AXES()
+ +G(0,c,PL("180,145 320,35 460,145")+LN(320,35,320,145)+LN(180,145,460,145,"thin")
+   +PG("180,285 460,285 320,195","shape2")+LN(320,245,180,285,"thin")+LN(320,245,460,285,"thin")+LN(320,245,320,195,"thin")
+   +PT(320,35)+PT(320,245)+TX(326,32,"s′")+TX(326,252,"s")
+   +TX(156,150,"a′")+TX(464,150,"b′")+TX(326,150,"c′")
+   +TX(156,292,"a")+TX(464,292,"b")+TX(326,192,"c")
+   +TAG(320,20,"① 已知三棱锥 S-ABC"))
+ +G(1,c,LN(150,112,490,63)+TX(496,60,"截平面","note")
+   +TAG(320,306,"② 截平面 V 投影积聚"))
+ +G(2,c,PT(242,98)+PT(320,88)+PT(398,79)
+   +TX(218,92,"1′")+TX(326,84,"3′")+TX(404,74,"2′")
+   +TAG(320,306,"③ V 投影读交点"))
+ +G(3,c,PJ(242,98,268)+PJ(320,88,221)+PJ(398,79,261)
+   +PT(242,268)+PT(320,221)+PT(398,261)
+   +TX(218,282,"1")+TX(326,218,"3")+TX(404,276,"2")
+   +TAG(320,306,"④ 长对正落到 H 投影"))
+ +G(4,c,PG("242,268 398,261 320,221")+LN(242,98,398,79)
+   +TX(292,262,"截交线","note")+TAG(320,306,"⑤ 连截交多边形")))},
+function(c){return FIGSVG(AXES(170)
+ +G(0,c,PG("170,50 350,50 350,150 170,150")+EL(260,250,58,58,"shape2")
+   +LN(260,38,260,162,"aux thin")+LN(202,250,318,250,"aux thin")
+   +TX(150,46,"圆柱","note")+TAG(320,20,"① 已知圆柱两投影"))
+ +G(1,c,LN(150,125,370,60)+TX(376,58,"截平面 P","note")
+   +TAG(320,20,"② 斜截：截交线是椭圆"))
+ +G(2,c,PT(170,119)+PT(350,66)+PT(260,92)+PT(202,250)+PT(318,250)+PT(260,192)+PT(260,308)
+   +TX(118,124,"最低","note")+TX(356,62,"最高","note")
+   +TX(266,190,"最后","note")+TX(266,310,"最前","note")
+   +TAG(320,20,"③ 先定特殊点"))
+ +G(3,c,LN(215,50,215,150,"thin")+LN(305,50,305,150,"thin")
+   +PT(215,106)+PT(305,79)+PT(215,213)+PT(305,287)+PT(215,287)+PT(305,213)
+   +TAG(320,20,"④ 素线法取一般点"))
+ +G(4,c,EL(260,250,58,34,"","rotate(-14 260 250)")
+   +EL(505,110,92,46,"shape","rotate(-16 505 110)")
+   +PT(420,132)+PT(590,88)+PT(505,64)+PT(505,156)
+   +TX(452,196,"截交线实形：椭圆","note")
+   +TAG(320,20,"⑤ 光滑连成椭圆")))},
+function(c){return FIGSVG(AXES(175)
+ +G(0,c,PG("110,60 530,60 530,140 110,140")+PG("305,25 395,25 395,140 305,140","shape2")
+   +PG("110,215 530,215 530,295 110,295")+EL(350,255,45,45,"shape2")
+   +LN(100,100,540,100,"aux thin")+LN(350,15,350,150,"aux thin")
+   +TX(118,52,"大圆柱","note")+TX(404,32,"小圆柱","note")
+   +TAG(320,310,"① 两圆柱正交相贯"))
+ +G(1,c,PT(305,78)+PT(395,78)+PT(350,98)+PT(305,255)+PT(395,255)+PT(350,210)+PT(350,300)
+   +TAG(320,310,"② 先定轮廓特殊点"))
+ +G(2,c,LN(325,25,325,140,"thin")+LN(375,25,375,140,"thin")
+   +PT(325,90)+PT(375,90)+PT(325,215)+PT(375,215)
+   +TAG(320,310,"③ 表面取一般点"))
+ +G(3,c,PA("M305,78 Q350,114 395,78")+TX(404,104,"相贯线","note")
+   +TAG(320,310,"④ 光滑连相贯线"))
+ +G(4,c,PA("M305,78 Q350,48 395,78","aux")+LN(350,112,350,100,"thin")
+   +PL("342,106 350,98 358,106","thin")
+   +TAG(320,310,"⑤ 向大圆柱轴线方向弯")))},
+function(c){return FIGSVG(AXES()
+ +G(0,c,PL("180,145 320,35 460,145")+LN(320,35,320,145)
+   +PG("180,285 460,285 320,195","shape2")+LN(320,245,180,285,"thin")+LN(320,245,460,285,"thin")+LN(320,245,320,195,"thin")
+   +LN(130,75,510,130)+LN(130,300,510,215)
+   +TX(104,80,"e′")+TX(516,136,"f′")+TX(104,308,"e")+TX(516,222,"f")
+   +TX(326,32,"s′")+TAG(320,20,"① 已知直线与棱锥"))
+ +G(1,c,PG("130,75 510,130 510,165 130,165")+LN(130,300,510,215)
+   +TAG(320,310,"② 过 EF 作铅垂面"))
+ +G(2,c,PG("205,145 320,88 405,145")+LN(205,283,405,238)
+   +TX(330,84,"截交线","note")+TAG(320,310,"③ 求辅助面截交线"))
+ +G(3,c,PT(255,93)+PT(365,109)+PT(255,272)+PT(365,247)+PJ(255,93,272)+PJ(365,109,247)
+   +TX(232,88,"k′")+TX(371,104,"l′")+TX(232,290,"k")+TX(371,264,"l")
+   +TAG(320,310,"④ 定贯穿点 K、L"))
+ +G(4,c,LN(130,75,255,93)+LN(255,93,365,109,"aux")+LN(365,109,510,130)
+   +LN(130,300,255,272)+LN(255,272,365,247,"aux")+LN(365,247,510,215)
+   +TX(286,128,"体内虚线","note")+TAG(320,310,"⑤ 体内不可见画虚线")))},
+function(c){return FIGSVG(AXES()
+ +G(0,c,PG("120,80 270,40 340,110")+PG("120,210 270,250 340,190","shape2")
+   +PT(235,82)+TX(241,78,"k′")+TX(96,86,"a′")+TX(274,36,"b′")+TX(344,116,"c′")
+   +TX(96,218,"a")+TX(274,266,"b")+TX(344,198,"c")
+   +TAG(230,20,"① 已知平面与 k′"))
+ +G(1,c,LN(135,82,312,82)+LN(135,208,312,214)+PT(135,82)+PT(312,82)+PT(135,208)+PT(312,214)
+   +TX(112,78,"d′")+TX(316,78,"e′")+TX(112,226,"d")+TX(316,232,"e")
+   +TAG(230,20,"② 过 k′ 作面内水平线"))
+ +G(2,c,PJ(235,82,211)+PT(235,211)+TX(241,230,"k")
+   +TAG(230,306,"③ 长对正落到 de 得 k"))
+ +G(3,c,LN(235,82,320,105)+LN(235,211,320,196)+PT(320,105)+PT(320,196)
+   +TX(326,102,"l′")+TX(326,200,"l")+TX(356,84,"KL∥AC","note")
+   +TAG(230,306,"④ 线∥面内线⇒线∥面"))
+ +G(4,c,LN(180,95,300,60,"thin")+LN(235,82,252,134)+LN(235,211,235,278)
+   +TX(258,140,"垂线","note")+TAG(230,306,"⑤ 投影⊥面内平行线")))}
+];
+
+/* ---------- 状态 ---------- */
+var MODES=[["home","保过路线"],["choice","真题单选",CHOICE.length],["judge","真题判断",JUDGE.length],["fill","真题填空",FILL.length],["big","高频大题",BIG.length],["wrong","错题重练"]];
+var mode="home",idx={choice:0,judge:0,fill:0,big:0};
+var LSKEY="huafa-wechat-v1";
+function saveState(){try{localStorage.setItem(LSKEY,JSON.stringify({mode:mode,idx:idx,res:res,fillChecked:fillChecked,bigStep:bigStep,picks:CHOICE.map(function(q){return q._pick}),jpicks:JUDGE.map(function(q){return q._pick}),vals:FILL.map(function(q){return q._vals||[]})}));}catch(e){}}
+function loadState(){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"null");if(!d)return;mode=d.mode||"home";idx=d.idx||idx;res=d.res||res;fillChecked=d.fillChecked||{};bigStep=d.bigStep||{};(d.picks||[]).forEach(function(v,i){if(v!==undefined&&v!==null)CHOICE[i]._pick=v});(d.jpicks||[]).forEach(function(v,i){if(v!==undefined&&v!==null)JUDGE[i]._pick=v});(d.vals||[]).forEach(function(v,i){FILL[i]._vals=v});}catch(e){}}
+var res={choice:{},judge:{},fill:{},big:{}}; /* i -> true/false(答对) ; fill 存每空数组; big 存掌握与否 */
+var fillChecked={},bigStep={};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function wrongList(){
+  var w=[];
+  CHOICE.forEach(function(q,i){if(res.choice[i]===false)w.push({m:"choice",i:i,label:"单选第 "+(i+1)+" 题",text:q.q})});
+  JUDGE.forEach(function(q,i){if(res.judge[i]===false)w.push({m:"judge",i:i,label:"判断第 "+(i+1)+" 题",text:q.q})});
+  FILL.forEach(function(q,i){if(res.fill[i]&&res.fill[i].some(function(x){return !x}))w.push({m:"fill",i:i,label:"填空第 "+(i+1)+" 题",text:q.q})});
+  BIG.forEach(function(q,i){if(res.big[i]===false)w.push({m:"big",i:i,label:"大题 "+(i+1),text:q.t})});
+  return w;
+}
+function stats(){
+  var score=0,done=0;
+  CHOICE.forEach(function(q,i){if(i in res.choice){done++;if(res.choice[i])score+=2}});
+  JUDGE.forEach(function(q,i){if(i in res.judge){done++;if(res.judge[i])score+=2}});
+  var fillDone=0;
+  FILL.forEach(function(q,i){if(res.fill[i]){fillDone++;res.fill[i].forEach(function(x){if(x)score+=2})}});
+  var bigDone=Object.keys(res.big).length;
+  $("stScore").textContent=score+" / 62";
+  $("stDone").textContent=(done+fillDone)+" / 26";
+  $("stWrong").textContent=wrongList().length;
+  $("stBig").textContent=bigDone+" / 10";
+  var pct=Math.round((done+fillDone+bigDone)/36*100);
+  $("prog").style.width=pct+"%";
+  $("progLab").textContent="总进度 "+pct+"%（客观题 26 题＋大题 10 道）。保过路线：客观题拿满＋大题步骤分。";
+}
+function renderTabs(){
+  $("tabs").innerHTML=MODES.map(function(m){
+    var n=m[0]==="wrong"?wrongList().length:m[2];
+    return '<button class="tab'+(mode===m[0]?" on":"")+'" data-mode="'+m[0]+'">'+m[1]+(n!=null?' <span class="n">'+n+'</span>':"")+"</button>";
+  }).join("");
+  Array.prototype.forEach.call($("tabs").children,function(b){b.onclick=function(){mode=b.dataset.mode;render()}});
+}
+function dots(kind,total){
+  var h='<div class="dots">';
+  for(var i=0;i<total;i++){
+    var cls="dot"+(i===idx[kind]?" cur":"");
+    var r=res[kind][i];
+    if(kind==="fill"){if(r)cls+=r.every(function(x){return x})?" ok":" bad"}
+    else if(r===true)cls+=" ok";else if(r===false)cls+=" bad";
+    h+='<button class="'+cls+'" data-i="'+i+'" aria-label="第'+(i+1)+'题">'+(i+1)+"</button>";
+  }
+  return h+"</div>";
+}
+function bindDots(kind){
+  Array.prototype.forEach.call(document.querySelectorAll(".dot"),function(d){d.onclick=function(){idx[kind]=+d.dataset.i;render()}});
+}
+function navRow(kind,total){
+  return '<div class="navrow"><button class="btn ghost" id="prev"'+(idx[kind]===0?" disabled":"")+'>上一题</button>'
+    +(idx[kind]<total-1?'<button class="btn" id="next">下一题</button>':'<button class="btn" id="next">看总结</button>')+"</div>";
+}
+function bindNav(kind,total){
+  var p=$("prev"),n=$("next");
+  if(p)p.onclick=function(){idx[kind]--;render()};
+  if(n)n.onclick=function(){if(idx[kind]<total-1){idx[kind]++;render()}else{mode="summary";render()}};
+}
+function feedback(ok,q){
+  return '<div class="feedback show '+(ok?"ok":"bad")+'"><h3>'+(ok?"答对了":"答错了，看解析")+'</h3><p><b>解析：</b>'+esc(q.e)+'</p><div class="variant"><b>变式：</b>'+esc(q.v)+"</div></div>";
+}
+
+function renderHome(){
+  $("main").innerHTML='<section class="card"><h2 class="sec" style="margin-top:0">先说清这张卷子怎么拿分</h2>'
+  +'<p class="lead">照片里的真题客观题共 <b>62 分</b>：单选 9 题 18 分、填空 12 空 24 分、判断 10 题 20 分。这是保过的地基——概念题靠口诀，练熟了基本能拿满。剩下大题不求全对，每道先写题型识别、画辅助线、标特殊点，步骤分能拿大半。</p>'
+  +'<div class="route">'
+  +'<div><b>五句口诀先背下</b><br>长对正、高平齐、宽相等；认线看积聚和平行；相交看交点对应；直角投影一边平行；最大斜度线 ⊥ 同面平行线。</div>'
+  +'<div><b>刷题顺序</b><br>单选 → 判断 → 填空 → 大题 1／2／6／7 → 其余大题 → 错题重练两轮。错题会自动收集到「错题重练」。</div>'
+  +'<div><b>客观题打法</b><br>点选立刻判分。答错别跳过：解析看懂，再把每题下面的「变式」在心里答一遍，考试换个问法也不怕。</div>'
+  +'<div><b>大题打法</b><br>每道大题分步作图：点「下一步」才出现下一步的图，新画的线是红色，画完变灰。跟着图在纸上同步画，能默出全过程就点「已掌握」。</div>'
+  +'</div><div class="navrow"><button class="btn" id="start">开始刷单选（18 分）</button></div></section>';
+  $("start").onclick=function(){mode="choice";render()};
+}
+function renderChoice(){
+  var i=idx.choice,q=CHOICE[i],done=i in res.choice;
+  var h='<section class="card"><div class="qmeta"><span>真题单选 · 第 '+(i+1)+' / 9 题</span><span class="tag">2 分</span></div>'
+   +'<p class="qtext">'+esc(q.q)+'</p><div class="opts two">'
+   +q.o.map(function(o,j){
+      var cls="opt"+(done&&j===q.a?" right":done&&res.choice[i]===false&&j===q._pick?" wrong":"");
+      return '<button class="'+cls+'" data-j="'+j+'"'+(done?" disabled":"")+'><span class="k">'+"ABCD"[j]+'</span><span>'+esc(o)+"</span></button>";
+    }).join("")+"</div>"
+   +(done?feedback(res.choice[i],q):"")+navRow("choice",9)+dots("choice",9)+"</section>";
+  $("main").innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){
+    q._pick=+b.dataset.j;res.choice[i]=(q._pick===q.a);render(true);
+  }});
+  bindNav("choice",9);bindDots("choice");
+}
+function renderJudge(){
+  var i=idx.judge,q=JUDGE[i],done=i in res.judge;
+  var h='<section class="card"><div class="qmeta"><span>真题判断 · 第 '+(i+1)+' / 10 题</span><span class="tag">2 分</span></div>'
+   +'<p class="qtext">'+esc(q.q)+'</p><div class="judge">'
+   +[true,false].map(function(v){
+      var cls="opt"+(done&&v===q.a?" right":done&&res.judge[i]===false&&v===q._pick?" wrong":"");
+      return '<button class="'+cls+'" data-v="'+v+'"'+(done?" disabled":"")+">"+(v?"√ 对":"× 错")+"</button>";
+    }).join("")+"</div>"
+   +(done?feedback(res.judge[i],q):"")+navRow("judge",10)+dots("judge",10)+"</section>";
+  $("main").innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){
+    q._pick=b.dataset.v==="true";res.judge[i]=(q._pick===q.a);render(true);
+  }});
+  bindNav("judge",10);bindDots("judge");
+}
+function norm(s){return s.replace(/[\s　线]/g,"")}
+function renderFill(){
+  var i=idx.fill,q=FILL[i],checked=!!fillChecked[i];
+  var h='<section class="card"><div class="qmeta"><span>真题填空 · 第 '+(i+1)+' / 7 题</span><span class="tag">每空 2 分</span></div>'
+   +'<p class="qtext">'+esc(q.q)+"</p>"
+   +(q.fig?'<figure class="diagram">'+q.fig+"<figcaption>"+esc(q.cap||"")+"</figcaption></figure>":"")
+   +'<div class="fillgrid">'
+   +q.blanks.map(function(b,j){
+      var r=res.fill[i]?res.fill[i][j]:null;
+      var val=q._vals&&q._vals[j]?q._vals[j]:"";
+      return '<div class="fillitem"><label for="f'+j+'">'+esc(b.lab)+'</label><input id="f'+j+'" value="'+esc(val)+'" placeholder="先自己想，再填" autocomplete="off"'+(checked?" disabled":"")
+        +' class="'+(checked?(r?"right":"wrong"):"")+'">'
+        +(checked?'<div class="ansline">正确答案：<b>'+esc(b.ans[0])+"</b></div>":"")+"</div>";
+    }).join("")+"</div>"
+   +(checked?feedback(res.fill[i].every(function(x){return x}),q)
+      +'<div class="navrow"><button class="btn ghost" id="redo">重做本题</button></div>'
+     :'<div class="navrow"><button class="btn" id="check">核对答案</button></div>')
+   +navRow("fill",7)+dots("fill",7)+"</section>";
+  $("main").innerHTML=h;
+  if(!checked)$("check").onclick=function(){
+    q._vals=q.blanks.map(function(b,j){return $("f"+j).value.trim()});
+    res.fill[i]=q.blanks.map(function(b,j){
+      var v=norm(q._vals[j]);
+      return v!==""&&b.ans.some(function(a){return norm(a)===v||v.indexOf(norm(a))>=0});
+    });
+    fillChecked[i]=true;render(true);
+  };
+  if(checked)$("redo").onclick=function(){fillChecked[i]=false;delete res.fill[i];q._vals=[];render()};
+  bindNav("fill",7);bindDots("fill");
+}
+function renderBig(){
+  var i=idx.big,q=BIG[i],steps=BIGSTEPS[i],total=steps.length;
+  var cur=bigStep[i]||0;
+  if(cur>total-1)cur=total-1;
+  var track=steps.map(function(s,j){
+    return '<span class="'+(j<cur?"done":j===cur?"now":"")+'">'+(j+1)+" "+esc(s[0])+"</span>";
+  }).join("");
+  var doneList=cur>0?'<span class="done-list">已画完：'+steps.slice(0,cur).map(function(s,j){return (j+1)+" "+esc(s[0])}).join(" → ")+"</span>":"";
+  var h='<section class="card"><div class="qmeta"><span>高频大题 · 第 '+(i+1)+' / 10 道</span><span class="tag">分步作图 '+total+' 步</span></div>'
+   +'<p class="qtext">'+esc(q.t)+"</p>"
+   +'<div class="mnemonic"><b>题型口诀：</b>'+esc(q.k)+"</div>"
+   +'<div class="steptrack">'+track+"</div>"
+   +'<figure class="stepfig">'+BIGDRAW[i](cur)+"</figure>"
+   +'<p class="stepcap"><b>第 '+(cur+1)+" / "+total+" 步 · "+esc(steps[cur][0])+"：</b>"+esc(steps[cur][1])
+   +'<span class="done-list">红线是这一步新画的，灰线是前面画完的。跟着图在纸上同步画。</span>'+doneList+"</p>"
+   +'<div class="stepnav"><button class="btn ghost" id="stepPrev"'+(cur===0?" disabled":"")+'>上一步</button>'
+   +(cur<total-1
+      ?'<button class="btn" id="stepNext">下一步：'+esc(steps[cur+1][0])+"</button>"
+      :'<button class="btn" id="stepRestart">从头再画一遍</button>')
+   +"</div>"
+   +(cur===total-1
+      ?'<div class="pitfall"><b>易错点：</b>'+esc(q.pit)+'</div>'
+       +'<div class="variant" style="margin-top:12px"><b>变式：</b>'+esc(q.v)+"</div>"
+      :"")
+   +'<div class="navrow"><button class="btn" id="master" style="'+(res.big[i]===true?"background:var(--ok)":"")+'">已掌握</button>'
+   +'<button class="btn ghost" id="notyet" style="'+(res.big[i]===false?"border-color:var(--bad);color:var(--bad)":"")+'">还不会，进错题本</button></div>'
+   +navRow("big",10)+dots("big",10)+"</section>";
+  $("main").innerHTML=h;
+  var pv=$("stepPrev"),nx=$("stepNext"),rs=$("stepRestart");
+  if(pv)pv.onclick=function(){bigStep[i]=Math.max(0,cur-1);render(true)};
+  if(nx)nx.onclick=function(){bigStep[i]=Math.min(total-1,cur+1);render(true)};
+  if(rs)rs.onclick=function(){bigStep[i]=0;render(true)};
+  $("master").onclick=function(){res.big[i]=true;render(true)};
+  $("notyet").onclick=function(){res.big[i]=false;render(true)};
+  bindNav("big",10);bindDots("big");
+}
+function renderWrong(){
+  var w=wrongList();
+  var h='<section class="card"><div class="qmeta"><span>错题重练</span><span class="tag">'+w.length+' 题</span></div>';
+  if(!w.length)h+='<div class="empty">还没有错题。<br>先去刷单选、判断、填空，答错的会自动收进这里。</div>';
+  else h+='<p class="lead" style="margin-top:0">点任意一题跳回去重做。重做答对后，它会自动从这里消失。考前把这里刷到清空，就是保过。</p>'
+    +w.map(function(x,j){return '<button class="wrongitem" data-j="'+j+'"><b>'+esc(x.label)+"</b>　"+esc(x.text)+"</button>"}).join("");
+  h+="</section>";
+  $("main").innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll(".wrongitem"),function(b){b.onclick=function(){
+    var x=w[+b.dataset.j];
+    if(x.m==="fill"){fillChecked[x.i]=false;delete res.fill[x.i];FILL[x.i]._vals=[]}
+    if(x.m==="choice"){delete res.choice[x.i]}
+    if(x.m==="judge"){delete res.judge[x.i]}
+    if(x.m==="big"){delete res.big[x.i];bigStep[x.i]=0}
+    idx[x.m]=x.i;mode=x.m;render();
+  }});
+}
+function renderSummary(){
+  var score=0;
+  CHOICE.forEach(function(q,i){if(res.choice[i])score+=2});
+  JUDGE.forEach(function(q,i){if(res.judge[i])score+=2});
+  FILL.forEach(function(q,i){if(res.fill[i])res.fill[i].forEach(function(x){if(x)score+=2})});
+  var bigOk=BIG.filter(function(q,i){return res.big[i]===true}).length;
+  var w=wrongList().length;
+  var verdict=score>=54?"客观题已经稳了，剩下时间全压大题步骤和错题重练。"
+    :score>=40?"地基过半。把错题刷到清空，客观题冲到 54 分以上再攻大题。"
+    :"先别碰难题：回头重刷单选＋判断，口诀背熟，客观题 62 分才是保过命根子。";
+  $("main").innerHTML='<section class="card center"><div class="qmeta"><span>本轮总结</span></div>'
+   +'<div class="scorebig">'+score+' <span style="font-size:20px;color:var(--mut)">/ 62 分</span></div>'
+   +'<p class="lead">客观题得分（未做的按 0 分计）</p>'
+   +'<p class="lead">大题已掌握 '+bigOk+' / 10 道 · 错题还剩 '+w+' 题</p>'
+   +'<p class="lead"><b>'+verdict+"</b></p>"
+   +'<div class="route" style="text-align:left"><div><b>保过路线</b><br>客观题拿满＋大题步骤分：每道大题先写题型识别、画辅助线、标特殊点，就算算不完也有分。</div>'
+   +'<div><b>考前最后一轮</b><br>错题重练刷两轮清空 → 大题口诀默一遍 → 五句口诀默一遍。</div></div>'
+   +'<div class="navrow"><button class="btn" id="gowrong">去刷错题（'+w+'）</button><button class="btn ghost" id="gohome">回路线页</button></div></section>';
+  $("gowrong").onclick=function(){mode="wrong";render()};
+  $("gohome").onclick=function(){mode="home";render()};
+}
+function render(keepScroll){
+  saveState();
+  var y=window.scrollY;
+  stats();renderTabs();
+  if(mode==="home")renderHome();
+  else if(mode==="choice")renderChoice();
+  else if(mode==="judge")renderJudge();
+  else if(mode==="fill")renderFill();
+  else if(mode==="big")renderBig();
+  else if(mode==="wrong")renderWrong();
+  else if(mode==="summary")renderSummary();
+  window.scrollTo(0,keepScroll?y:0);
+}
+loadState();
+render();
+</script>
+</body>
+</html>
